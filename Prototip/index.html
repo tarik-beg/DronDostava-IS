@@ -255,6 +255,7 @@ const broj = n => String(Math.round(n * 1000) / 1000).replace('.', ',');
 const datum = iso => iso.slice(0, 10).split('-').reverse().join('.') + '.'; // 22.12.2026.
 const danMjesec = iso => datum(iso).slice(0, 6);                            // 22.12.
 const sat = iso => iso.slice(11, 16);                                       // 14:05
+const termin = iso => danMjesec(iso) + (iso.length > 10 ? ' ' + sat(iso) : ', što prije'); // 23.12. 09:00, a bez vremena 23.12., što prije
 
 // Za pretragu i poređenje: mala slova, bez kvačica i viška razmaka
 const uporedivo = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/\s+/g, ' ').trim();
@@ -501,6 +502,12 @@ function dolazak(km) {
   return d.toISOString().slice(0, 16);
 }
 
+// Dolazak se procjenjuje samo za „Što prije“ današnjeg dana. U svim drugim slučajevima važi zakazani termin.
+const odmah = n => n.datum === DANAS && n.vrijeme === 'Što prije';
+
+// Predviđeno vrijeme koje se sprema pri dodjeli. Ako vrijeme nije izabrano, sprema se samo datum.
+const predvidjenoVrijeme = n => odmah(n) ? dolazak(udaljenost(n)) : n.vrijeme === 'Što prije' ? n.datum : `${n.datum}T${n.vrijeme}`;
+
 // Dronovi koji odgovaraju narudžbi, prvi je onaj s najviše baterije, i broj neponuđenih po razlogu
 function ponudaDronova(n, dronovi) {
   const potrebno = potrebnaBaterija(udaljenost(n));
@@ -522,11 +529,12 @@ function dodijeliDron(broj, oznaka) {
     const d = ponudaDronova(n, s.dronovi).odgovaraju.find(x => x.oznaka === oznaka);
     if (n.status !== 'nova' || !d) return; // stanje je u međuvremenu promijenjeno, npr. u drugoj kartici preglednika
     d.zauzet = true;
-    Object.assign(n, { status: 'dodijeljena', dron: oznaka, predvidjeno: dolazak(udaljenost(n)) });
+    Object.assign(n, { status: 'dodijeljena', dron: oznaka, predvidjeno: predvidjenoVrijeme(n) });
   });
 }
 
-const uRoku = n => n.isporuceno <= n.predvidjeno;
+// Kad je predviđen samo datum, u roku je svaka isporuka tog dana
+const uRoku = n => n.isporuceno.slice(0, n.predvidjeno.length) <= n.predvidjeno;
 
 // Dostave jednog partnera u periodu, po datumu prijema. Oba granična dana su uključena.
 function izracunajIzvjestaj(partner, od, kraj) {
@@ -747,7 +755,7 @@ const RADNJE = { 'u letu': 'Prati', 'odbijena': 'Razlog', 'isporučena': 'Potvrd
 
 function redNarudzbe(n) {
   const radnja = RADNJE[n.status] ?? 'Detalji';
-  const vrijeme = n.isporuceno ? `${danMjesec(n.isporuceno)} ${sat(n.isporuceno)}` : n.predvidjeno ? `oko ${sat(n.predvidjeno)}` : '—';
+  const vrijeme = n.isporuceno ? termin(n.isporuceno) : !n.predvidjeno ? '—' : odmah(n) ? `oko ${sat(n.predvidjeno)}` : termin(n.predvidjeno);
   return `<tr data-broj="${n.broj}">
     <td><b>${n.broj}</b>${n.hitna ? '<span class="sivo">hitna</span>' : ''}</td>
     <td>${danMjesec(n.primljena)} ${sat(n.primljena)}</td>
@@ -893,6 +901,7 @@ function ekranDetalji({ s, korisnik, parametar }) {
     ['Primljena', `${datum(n.primljena)} ${sat(n.primljena)}`], ['Vrsta', n.vrsta],
     ['Primalac', `${n.ime} ${n.prezime}`], ['Telefon', n.telefon],
     ['Adresa isporuke', punaAdresa(nazivAdrese(n))], ['Unijela', n.unio],
+    ['Željeni datum', datum(n.datum)], ['Željeno vrijeme', n.vrijeme],
   ];
   app.innerHTML = `${zaglavlje(korisnik, 'moje-narudzbe')}<main>
     <p class="putanja"><a href="#/moje-narudzbe">Moje narudžbe</a><span>/</span><span>${n.broj}</span></p>
@@ -934,15 +943,13 @@ function panelDodjele(n, dronovi) {
     <p class="sivo">Dodjela je dostupna samo za status „nova“.</p>`;
 
   const { odgovaraju: [prijedlog, ...drugi], neponudjeni } = ponudaDronova(n, dronovi);
-  // Procjena dolaska vrijedi samo za polazak odmah. Za svaki drugi termin prikazuje se šta je partner zakazao.
-  const odmah = n.datum === DANAS && n.vrijeme === 'Što prije';
   return `
     <div class="red razmak"><h2>Dodjela drona za ${n.broj}</h2>${hitna}</div>
     ${listaPodataka(osnovno)}
     ${!prijedlog ? baner('greska', 'Nema odgovarajućeg drona.') : `
       <div class="prijedlog">
         <div class="red razmak"><div><span class="sivo">Sistem predlaže</span><div class="veliko plavo">${prijedlog.oznaka}</div></div>
-          <div><span class="sivo">${odmah ? 'Dolazak oko' : `Zakazano za ${datum(n.datum)}`}</span><div class="veliko">${odmah ? sat(dolazak(km)) : n.vrijeme}</div></div></div>
+          <div><span class="sivo">${odmah(n) ? 'Dolazak oko' : `Zakazano za ${datum(n.datum)}`}</span><div class="veliko">${odmah(n) ? sat(dolazak(km)) : n.vrijeme}</div></div></div>
         ${listaPodataka([
           ['Baterija', `${prijedlog.baterija} %, potrebno ${potrebnaBaterija(km)} %`], ['Nosivost', `${broj(prijedlog.nosivost)} kg`],
           ['Servis važi do', datum(prijedlog.servis)], ['Operater', prijedlog.operater]])}
@@ -1081,7 +1088,7 @@ function ekranPrikazIzvjestaja({ korisnik, ruta, upit }) {
   const { partner, od = '', do: kraj = '' } = Object.fromEntries(new URLSearchParams(upit));
   if (!PARTNERI.includes(partner) || Object.keys(greskePerioda({ od, do: kraj }, true)).length) return preusmjeri('izvjestaji');
   const i = izracunajIzvjestaj(partner, citajDatum(od), citajDatum(kraj));
-  const vrijeme = iso => iso ? `${danMjesec(iso)} ${sat(iso)}` : '—';
+  const vrijeme = iso => iso ? termin(iso) : '—';
   const pokazatelji = [
     ['Ukupno', i.ukupno], ['Isporučeno', i.isporuceno],
     ['U roku', i.uRoku + (i.procenat === null ? '' : ` <small>(${broj(i.procenat)} %)</small>`)],
