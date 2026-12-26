@@ -132,7 +132,7 @@ table.lista { width: 100%; border-collapse: collapse; }
 .k2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .k4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
 .filter .red { margin-top: 13px; gap: 28px; }
-.unos select { appearance: none; padding-right: 40px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%234A5A73' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5L7 7l5.500-5.500'/%3E%3C/svg%3E") no-repeat right 13px center; }
+.unos select { appearance: none; padding-right: 40px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%234A5A73' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5L7 7l5.5-5.5'/%3E%3C/svg%3E") no-repeat right 13px center; }
 .unos textarea { display: block; height: 66px; padding: 10px 13px; resize: vertical; }
 .jedinica { position: absolute; right: 13px; top: 0; line-height: 46px; color: var(--sivi); pointer-events: none; }
 .s-jedinicom input { padding-right: 40px; }
@@ -174,12 +174,13 @@ table.lista { width: 100%; border-collapse: collapse; }
 .cipovi { display: flex; flex-wrap: wrap; gap: 8px; }
 .cip { height: 44px; padding: 0 14.5px; border: 1.5px solid var(--obrub); border-radius: 6px; background: #fff; color: var(--tekst); font: 600 15.5px/1 'Barlow', sans-serif; cursor: pointer; }
 .cip[aria-pressed="true"] { border-color: var(--plava); background: var(--izabrano); color: var(--plava); }
-.dispecer { display: grid; grid-template-columns: minmax(0, 1fr) 441px; gap: 20px; align-items: start; margin-top: 20px; }
+.dispecer { display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 30.6vw, 441px); gap: 20px; align-items: start; margin-top: 20px; }
 .dispecer .ispod { margin-top: 10px; font-size: 15.5px; }
 .dispecer tbody tr { cursor: pointer; }
 .dispecer tr[aria-selected="true"] { background: var(--izabrano); }
 .broj { padding: 0; border: 0; background: none; color: inherit; font: 700 16px/21px 'Barlow', sans-serif; cursor: pointer; }
 .broj + .oznaka { margin-left: 7px; }
+.dispecer td:first-child { white-space: nowrap; }
 .dodjela .podaci { margin: 14px 0 18px; }
 .prijedlog { padding: 16px; border-radius: 8px; background: var(--izabrano); }
 .prijedlog .podaci { margin: 14px 0 0; }
@@ -352,9 +353,11 @@ const POCETNI_DRONOVI = [
 function pocetnaNarudzba([broj, partner, primljena, status, adresa, vrsta, tezina, o = {}]) {
   const [ime, prezime, telefon] = o.primalac ?? [];
   const [duzina, sirina, visina] = o.paket ?? [];
+  const begic = partner === BEGIC; // samo ova firma ima nalog u prototipu
   const n = {
     broj, partner, primljena, status, adresa: punaAdresa(adresa), vrsta, tezina, duzina, sirina, visina, ime, prezime, telefon,
-    email: '', preuzimanje: KORISNICI['selma.begic'].adresa, datum: primljena.slice(0, 10), vrijeme: 'Što prije', napomena: '', unio: 'Selma Begić',
+    email: '', preuzimanje: begic ? KORISNICI['selma.begic'].adresa : null, unio: begic ? 'Selma Begić' : null,
+    datum: primljena.slice(0, 10), vrijeme: 'Što prije', napomena: '',
     hitna: Boolean(o.hitna), dron: o.dron ?? null, predvidjeno: o.predvidjeno ?? null, isporuceno: o.isporuceno ?? null,
   };
   if (status === 'odbijena') n.razlozi = prekrsenaPravila(n);
@@ -544,7 +547,7 @@ const KLJUC = 'skydrop';
 function ucitaj() {
   try {
     const s = JSON.parse(localStorage.getItem(KLJUC));
-    if (s) return s;
+    if (s?.narudzbe && s?.dronovi) return s;
   } catch { /* oštećen zapis: vraćaju se početni podaci */ }
   return pocetnoStanje();
 }
@@ -617,7 +620,7 @@ function mapa(adresa) {
     const lijevo = adresa.smjer > 90 && adresa.smjer < 270;
     const natpis = daleko ? `x="${x}" y="${+y + 16}" text-anchor="middle"` : `x="${lijevo ? x - 13 : +x + 13}" y="${y - 9}" text-anchor="${lijevo ? 'end' : 'start'}"`;
     isporuka = `<path d="M186 153.5L${x} ${y}" stroke="#1450C4" stroke-width="2.5"/>
-      <path transform="translate(${x} ${y})" d="M0 0C-3-6-7.500-9.500-7.500-14.500a7.500 7.500 0 0 1 15 0C7.500-9.500 3-6 0 0z" fill="#1450C4"/><circle cx="${x}" cy="${y - 14.5}" r="2.8" fill="#fff"/>
+      <path transform="translate(${x} ${y})" d="M0 0C-3-6-7.5-9.5-7.5-14.5a7.5 7.5 0 0 1 15 0C7.5-9.5 3-6 0 0z" fill="#1450C4"/><circle cx="${x}" cy="${y - 14.5}" r="2.8" fill="#fff"/>
       <text ${natpis} font-size="13" font-weight="600" fill="#0E1B2E">Isporuka</text>`;
   }
   return `<svg class="mapa" viewBox="0 0 372 307" role="img" aria-label="Zona dostave od 10 km i zona aerodroma">
@@ -626,7 +629,7 @@ function mapa(adresa) {
     <text x="190" y="28" fill="#0E1B2E">10 km</text><text x="190" y="97" fill="#4A5A73">5 km</text>
     <circle cx="${ax}" cy="${ay}" r="21.1" fill="#FCE6E3" stroke="#AE1F16" stroke-width="1.5"/><text x="${ax}" y="${+ay + 35}" text-anchor="middle" fill="#AE1F16">Aerodrom 1,5 km</text>
     ${isporuka}
-    <rect x="179.500" y="147" width="13" height="13" fill="#0C1E3C"/><text x="186" y="176" text-anchor="middle" font-size="13" font-weight="600" fill="#0E1B2E">Baza</text>
+    <rect x="179.5" y="147" width="13" height="13" fill="#0C1E3C"/><text x="186" y="176" text-anchor="middle" font-size="13" font-weight="600" fill="#0E1B2E">Baza</text>
   </svg>`;
 }
 
@@ -671,13 +674,15 @@ function brisiGreskuPriUnosu(forma) {
   });
 }
 
+// Kratka obavijest pri dnu. Nestaje sama ili čim korisnik pređe na drugu stranicu.
+const oblacic = document.getElementById('obavijest');
 let sakrivanje;
 function obavijest(tekst) {
-  const o = document.getElementById('obavijest');
-  o.textContent = tekst;
-  o.hidden = false;
+  oblacic.textContent = tekst;
+  oblacic.dataset.ruta = location.hash;
+  oblacic.hidden = false;
   clearTimeout(sakrivanje);
-  sakrivanje = setTimeout(() => { o.hidden = true; }, 2500);
+  sakrivanje = setTimeout(() => { oblacic.hidden = true; }, 2500);
 }
 
 // Dugme se gasi na prvi klik, a ekran se mijenja pola sekunde kasnije.
@@ -1104,7 +1109,8 @@ function ekranPrikazIzvjestaja({ korisnik, ruta, upit }) {
 function ekranSlike({ korisnik, ruta }) {
   const { slike, telefoni } = RUTE[ruta];
   app.innerHTML = `${korisnik && RUTE[ruta].uloga ? zaglavlje(korisnik, ruta) : ''}
-    <div class="staticno red"><span class="napomena">Statičan prikaz</span>${RUTE[ruta].uloga ? '' : '<a href="#/prijava">Nazad na prijavu</a>'}</div>
+    <div class="staticno">${porukaNaVrhu()}
+      <div class="red"><span class="napomena">Statičan prikaz</span>${RUTE[ruta].uloga ? '' : '<a href="#/prijava">Nazad na prijavu</a>'}</div></div>
     <div class="${telefoni ? 'telefoni' : ''}">
       ${slike.map(([fajl, opis]) => `<img class="${telefoni ? '' : 'puna'}" src="ekrani/${fajl}.png" alt="${opis}">`).join('')}
     </div>`;
@@ -1160,6 +1166,7 @@ function prikazi() {
   const r = Object.hasOwn(RUTE, ruta) ? RUTE[ruta] : null;
   if (!r || (r.uloga && !korisnik) || (ruta === 'prijava' && korisnik)) return preusmjeri(pocetna);
   if (r.uloga && r.uloga !== korisnik.uloga) return preusmjeri(pocetna, 'Nemate pristup toj stranici.');
+  if (oblacic.dataset.ruta !== location.hash) oblacic.hidden = true;
   r.ekran({ s, korisnik, ruta, parametar, upit });
   window.scrollTo(0, 0);
 }
