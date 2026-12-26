@@ -6,3 +6,7 @@
 # draw.io backup fajlovi
 *.bkp
 .$*
+
+# Playwright testovi
+Testovi/node_modules/
+Testovi/test-results/
