@@ -15,7 +15,7 @@ Osam automatskih testova provjerava prototip `Prototip/index.html`. Testovi su u
 
 ## Pokretanje
 
-Stvarni rezultati su iz pokretanja 26.12.2026. u 22:45: Windows 11, Microsoft Edge 159, Playwright 1.66.1. Testovi se ponavljaju ovako (potrebni su Node.js i Microsoft Edge):
+Stvarni rezultati su iz pokretanja 26.12.2026. u 23:39: Windows 11, Microsoft Edge 159, Playwright 1.66.1. Testovi se ponavljaju ovako (potrebni su Node.js i Microsoft Edge):
 
 ```
 cd Testovi

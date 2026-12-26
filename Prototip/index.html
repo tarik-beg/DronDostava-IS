@@ -184,7 +184,8 @@ table.lista { width: 100%; border-collapse: collapse; }
 .dodjela .podaci { margin: 14px 0 18px; }
 .prijedlog { padding: 16px; border-radius: 8px; background: var(--izabrano); }
 .prijedlog .podaci { margin: 14px 0 0; }
-.veliko { font: 700 42px/1.08 var(--naslov); }
+.prijedlog .red { align-items: flex-end; }
+.veliko { font: 700 42px/1.08 var(--naslov); white-space: nowrap; }
 .plavo { color: var(--plava); }
 .dodjela .glavna { width: 100%; height: 52px; margin: 16px 0; font-size: 17px; }
 .dodjela .izbor { margin-top: 8px; }
@@ -211,6 +212,7 @@ table.lista { width: 100%; border-collapse: collapse; }
 .pokazatelji dt { color: var(--sivi); font-size: 14.5px; }
 .pokazatelji dd { margin: 0; font: 700 32px/1.25 var(--naslov); }
 .pokazatelji small { font-size: 21px; font-weight: 600; }
+.izvor { margin-top: 6px; }
 
 /* Statični ekrani */
 .staticno { padding: 14px 28px; }
@@ -708,7 +710,7 @@ function ekranPrijava() {
       </form>
       <a href="#/obnova-lozinke">Zaboravljena lozinka?</a>
       <hr>
-      <p class="sivo sms">Pratite pošiljku? <a href="#/pracenje-posiljke">Otvorite link iz SMS poruke</a>, prijava nije potrebna.</p>
+      <p class="sivo sms">Pratite pošiljku? <a href="#/pracenje-posiljke">Otvorite link iz poruke</a>, prijava nije potrebna.</p>
       <div class="demo"><b>Demo nalozi</b>, lozinka za sve: <b>${LOZINKA}</b>
         <table>${Object.entries(KORISNICI).map(([ime, k]) => `<tr><td>${ime}</td><td>${k.nalog}</td></tr>`).join('')}</table>
       </div>
@@ -923,7 +925,7 @@ function tekstNeponudjenih(neponudjeni) {
 function panelDodjele(n, dronovi) {
   if (!n) return '<h2>Dodjela drona</h2><p class="sivo">Nema novih narudžbi.</p>';
   const km = udaljenost(n), hitna = n.hitna ? oznakaHitna : '';
-  const osnovno = [['Udaljenost', `${broj(km)} km od baze`], ['Težina', `${broj(n.tezina)} kg`]];
+  const osnovno = [['Udaljenost', `${broj(km)} km od baze`], ['Težina', `${broj(n.tezina)} kg`], ['Željeni datum', datum(n.datum)], ['Željeno vrijeme', n.vrijeme]];
 
   if (n.status !== 'nova') return `
     <div class="red razmak"><h2>Narudžba ${n.broj}</h2>${hitna}</div>
@@ -932,13 +934,15 @@ function panelDodjele(n, dronovi) {
     <p class="sivo">Dodjela je dostupna samo za status „nova“.</p>`;
 
   const { odgovaraju: [prijedlog, ...drugi], neponudjeni } = ponudaDronova(n, dronovi);
+  // Procjena dolaska vrijedi samo za polazak odmah. Za svaki drugi termin prikazuje se šta je partner zakazao.
+  const odmah = n.datum === DANAS && n.vrijeme === 'Što prije';
   return `
     <div class="red razmak"><h2>Dodjela drona za ${n.broj}</h2>${hitna}</div>
     ${listaPodataka(osnovno)}
     ${!prijedlog ? baner('greska', 'Nema odgovarajućeg drona.') : `
       <div class="prijedlog">
         <div class="red razmak"><div><span class="sivo">Sistem predlaže</span><div class="veliko plavo">${prijedlog.oznaka}</div></div>
-          <div><span class="sivo">Dolazak oko</span><div class="veliko">${sat(dolazak(km))}</div></div></div>
+          <div><span class="sivo">${odmah ? 'Dolazak oko' : `Zakazano za ${datum(n.datum)}`}</span><div class="veliko">${odmah ? sat(dolazak(km)) : n.vrijeme}</div></div></div>
         ${listaPodataka([
           ['Baterija', `${prijedlog.baterija} %, potrebno ${potrebnaBaterija(km)} %`], ['Nosivost', `${broj(prijedlog.nosivost)} kg`],
           ['Servis važi do', datum(prijedlog.servis)], ['Operater', prijedlog.operater]])}
@@ -1099,7 +1103,8 @@ function ekranPrikazIzvjestaja({ korisnik, ruta, upit }) {
         <thead><tr><th>Narudžba</th><th>Primljena</th><th>Adresa isporuke</th><th>Pošiljka</th><th>Status</th><th>Predviđeno</th><th>Isporučeno</th></tr></thead>
         <tbody>${i.narudzbe.map(red).join('')}</tbody>
       </table></div>
-      <p class="ispod">U roku je narudžba isporučena najkasnije u predviđeno vrijeme. Procenat se računa od isporučenih narudžbi.</p>`}
+      <p class="ispod">U roku je narudžba isporučena najkasnije u predviđeno vrijeme. Procenat se računa od isporučenih narudžbi.</p>
+      <p class="sivo izvor">Izvor: evidencija narudžbi. Izrađeno ${datum(SADA)} u ${sat(SADA)}, ${korisnik.ime}.</p>`}
   </main>`;
 }
 
