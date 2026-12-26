@@ -169,6 +169,29 @@ table.lista { width: 100%; border-collapse: collapse; }
 .podaci dt { color: var(--sivi); font-size: 14.5px; }
 .podaci dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 
+/* Dispečer: "Dispečer Narudžbe i dodjela drona.png" */
+.cipovi { display: flex; flex-wrap: wrap; gap: 8px; }
+.cip { height: 44px; padding: 0 13.5px; border: 1.5px solid var(--obrub); border-radius: 6px; background: #fff; color: var(--tekst); font: 600 15.5px/1 'Barlow', sans-serif; cursor: pointer; }
+.cip[aria-pressed="true"] { border-color: var(--plava); background: var(--izabrano); color: var(--plava); }
+.dispecer { display: grid; grid-template-columns: minmax(0, 1fr) 441px; gap: 20px; align-items: start; margin-top: 20px; }
+.dispecer .ispod { margin-top: 10px; font-size: 15.5px; }
+.dispecer tbody tr { cursor: pointer; }
+.dispecer tr[aria-selected="true"] { background: var(--izabrano); }
+.broj { padding: 0; border: 0; background: none; color: inherit; font: 700 16px/21px 'Barlow', sans-serif; cursor: pointer; }
+.broj + .oznaka { margin-left: 7px; }
+.dodjela .podaci { margin: 14px 0 18px; }
+.prijedlog { padding: 16px; border-radius: 8px; background: var(--izabrano); }
+.prijedlog .podaci { margin: 14px 0 0; }
+.veliko { font: 700 42px/1.08 var(--naslov); }
+.plavo { color: var(--plava); }
+.dodjela .glavna { width: 100%; height: 52px; margin: 16px 0; font-size: 17px; }
+.dodjela .izbor { margin-top: 8px; }
+.dodjela .izbor b { min-width: 63px; font-weight: 600; }
+.dodjela .izbor b:last-child { min-width: 0; margin-left: auto; }
+.dodjela .izbor:has(:checked) { font-weight: 400; }
+.dodjela > .sivo { margin-top: 16px; font-size: 15px; }
+.dodjela .baner { margin: 0; }
+
 /* Statični ekrani */
 .staticno { padding: 14px 28px; }
 .napomena { display: inline-block; padding: 5px 10px; border-radius: 4px; background: var(--hitno); color: var(--hitno-tekst); font-size: 14.5px; font-weight: 600; }
@@ -290,6 +313,22 @@ const POCETNE_NARUDZBE = [
   ['N-2270', KIBLA, '2026-11-05T12:15', 'isporučena',  'Koševo 11',           'Hrana',             1.4, { predvidjeno: '2026-11-05T12:36', isporuceno: '2026-11-05T12:30' }],
 ];
 
+// oznaka, ispravan, baterija %, ciklusi, servis važi do, zauzet, operater (potreban samo dronovima koji se mogu ponuditi)
+const POCETNI_DRONOVI = [
+  ['SD-01', true,  19, 154, '2027-02-02', false],
+  ['SD-02', true,  72, 121, '2027-02-20', false, 'Sanin Bašić'],
+  ['SD-03', true,  64, 133, '2027-03-08', true],
+  ['SD-04', false, 55, 240, '2027-01-30', false],
+  ['SD-05', true,  47, 176, '2027-01-15', true],
+  ['SD-06', true,  28, 198, '2026-12-26', false, 'Sanin Bašić'],
+  ['SD-07', true,  86,  98, '2027-02-14', false, 'Adnan Delić'],
+  ['SD-08', true,  91, 212, '2026-12-18', false],
+  ['SD-09', true,  58, 167, '2027-01-27', true],
+  ['SD-10', true,  22, 300, '2027-03-11', false],
+  ['SD-11', true,  64,  88, '2027-03-19', false, 'Maja Kolar'],
+  ['SD-12', true,  77, 142, '2027-02-05', true],
+].map(([oznaka, ispravan, baterija, ciklusi, servis, zauzet, operater]) => ({ oznaka, ispravan, baterija, ciklusi, servis, zauzet, operater, nosivost: 2.5 }));
+
 function pocetnaNarudzba([broj, partner, primljena, status, adresa, vrsta, tezina, o = {}]) {
   const [ime, prezime, telefon] = o.primalac ?? [];
   const [duzina, sirina, visina] = o.paket ?? [];
@@ -303,7 +342,7 @@ function pocetnaNarudzba([broj, partner, primljena, status, adresa, vrsta, tezin
 }
 
 function pocetnoStanje() {
-  return { korisnik: null, sljedeciBroj: 4822, narudzbe: POCETNE_NARUDZBE.map(pocetnaNarudzba) };
+  return { korisnik: null, sljedeciBroj: 4822, narudzbe: POCETNE_NARUDZBE.map(pocetnaNarudzba), dronovi: POCETNI_DRONOVI };
 }
 
 /* ===================== 3. Pravila ===================== */
@@ -416,6 +455,41 @@ function spremiNarudzbu(u, korisnik) {
   return n;
 }
 
+const udaljenost = n => nadjiAdresu(n.adresa).km;
+const potrebnaBaterija = km => Math.round(10 + 5.7 * km);
+
+// Vrijeme dolaska: sada + 5 minuta pripreme + 2,6 minuta po kilometru
+function dolazak(km) {
+  const d = new Date(SADA + 'Z');
+  d.setUTCMinutes(d.getUTCMinutes() + Math.round(5 + 2.6 * km));
+  return d.toISOString().slice(0, 16);
+}
+
+// Dronovi koji odgovaraju narudžbi, prvi je onaj s najviše baterije, i broj neponuđenih po razlogu
+function ponudaDronova(n, dronovi) {
+  const potrebno = potrebnaBaterija(udaljenost(n));
+  const smetnja = d =>
+    d.zauzet ? 'zauzet'
+    : !d.ispravan ? 'neispravan'
+    : d.servis < DANAS ? 'servis'
+    : d.nosivost < n.tezina ? 'nosivost'
+    : d.baterija < potrebno ? 'baterija'
+    : null;
+  const neponudjeni = { zauzet: 0, baterija: 0, neispravan: 0, servis: 0, nosivost: 0 };
+  for (const d of dronovi) if (smetnja(d)) neponudjeni[smetnja(d)]++;
+  return { odgovaraju: dronovi.filter(d => !smetnja(d)).sort((a, b) => b.baterija - a.baterija), neponudjeni };
+}
+
+function dodijeliDron(broj, oznaka) {
+  izmijeni(s => {
+    const n = s.narudzbe.find(x => x.broj === broj);
+    const d = ponudaDronova(n, s.dronovi).odgovaraju.find(x => x.oznaka === oznaka);
+    if (n.status !== 'nova' || !d) return; // stanje je u međuvremenu promijenjeno, npr. u drugoj kartici preglednika
+    d.zauzet = true;
+    Object.assign(n, { status: 'dodijeljena', dron: oznaka, predvidjeno: dolazak(udaljenost(n)) });
+  });
+}
+
 /* ===================== 4. Stanje u localStorage ===================== */
 
 const KLJUC = 'skydrop';
@@ -477,6 +551,8 @@ const nazivAdrese = n => nadjiAdresu(n.adresa).naziv;
 const posiljka = n => `${n.vrsta === 'Rezervni dijelovi' ? 'Dijelovi' : n.vrsta}, ${broj(n.tezina)} kg`;
 const statusSRazlogom = n => oznakaStatusa(n.status) + (n.razlozi ?? []).map(r => `<span class="razlog">${r.kratko}</span>`).join('');
 const unosSForme = forma => Object.fromEntries([...new FormData(forma)].map(([k, v]) => [k, v.trim()]));
+
+const listaPodataka = parovi => `<dl class="podaci">${parovi.map(([naziv, vrijednost]) => `<div><dt>${naziv}</dt><dd>${vrijednost}</dd></div>`).join('')}</dl>`;
 
 // Lista pravila s kvačicom, iksom ili crtom (podatak još nije unesen)
 const listaPravila = pravila => `<ul class="pravila">${pravila.map(p => `
@@ -774,9 +850,103 @@ function ekranDetalji({ s, korisnik, parametar }) {
     </div>`}
     <div class="mreza k2 detalji">
       <section class="kartica"><h2>Rezultat provjere</h2>${listaPravila(pravila)}</section>
-      <section class="kartica"><h2>Podaci narudžbe</h2><dl class="podaci">${podaci.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl></section>
+      <section class="kartica"><h2>Podaci narudžbe</h2>${listaPodataka(podaci.map(([a, b]) => [a, esc(b)]))}</section>
     </div>
   </main>`;
+}
+
+/* ---- Dispečer ---- */
+
+const GRUPE = [['', 'Sve'], ['nova', 'Nove'], ['prihvaćena', 'Prihvaćene'], ['dodijeljena', 'Dodijeljene'], ['u letu', 'U letu'], ['isporučena', 'Isporučene'], ['odbijena', 'Odbijene'], ['otkazana', 'Otkazane']];
+
+function tekstNeponudjenih(neponudjeni) {
+  const opis = {
+    zauzet: x => x === 1 ? 'zauzet' : x < 5 ? 'zauzeta' : 'zauzetih', baterija: () => 's nedovoljnom baterijom',
+    neispravan: () => 'neispravan', servis: () => 's isteklim servisom', nosivost: () => 's nedovoljnom nosivošću',
+  };
+  const dijelovi = Object.entries(neponudjeni).filter(([, x]) => x > 0).map(([razlog, x]) => `${x} ${opis[razlog](x)}`);
+  const ukupno = Object.values(neponudjeni).reduce((a, b) => a + b, 0);
+  return `Nije ponuđeno ${ukupno} dronova: ${dijelovi.slice(0, -1).join(', ')} i ${dijelovi.at(-1)}.`;
+}
+
+function panelDodjele(n, dronovi) {
+  if (!n) return '<h2>Dodjela drona</h2><p class="sivo">Nema novih narudžbi.</p>';
+  const km = udaljenost(n), hitna = n.hitna ? oznakaHitna : '';
+  const osnovno = [['Udaljenost', `${broj(km)} km od baze`], ['Težina', `${broj(n.tezina)} kg`]];
+
+  if (n.status !== 'nova') return `
+    <div class="red razmak"><h2>Narudžba ${n.broj}</h2>${hitna}</div>
+    ${listaPodataka([...osnovno, ['Status', oznakaStatusa(n.status)], ['Dron', n.dron ?? '—']])}
+    ${n.status === 'odbijena' ? `<div class="baner b-greska">${ikona('upozorenje')}<div>${n.razlozi.map(r => `<b>${r.razlog}</b>`).join('')}</div></div>` : ''}
+    <p class="sivo">Dodjela je dostupna samo za status „nova“.</p>`;
+
+  const { odgovaraju: [prijedlog, ...drugi], neponudjeni } = ponudaDronova(n, dronovi);
+  return `
+    <div class="red razmak"><h2>Dodjela drona za ${n.broj}</h2>${hitna}</div>
+    ${listaPodataka(osnovno)}
+    ${!prijedlog ? baner('greska', 'Nema odgovarajućeg drona.') : `
+      <div class="prijedlog">
+        <div class="red razmak"><div><span class="sivo">Sistem predlaže</span><div class="veliko plavo">${prijedlog.oznaka}</div></div>
+          <div><span class="sivo">Dolazak oko</span><div class="veliko">${sat(dolazak(km))}</div></div></div>
+        ${listaPodataka([
+          ['Baterija', `${prijedlog.baterija} %, potrebno ${potrebnaBaterija(km)} %`], ['Nosivost', `${broj(prijedlog.nosivost)} kg`],
+          ['Servis važi do', datum(prijedlog.servis)], ['Operater', prijedlog.operater]])}
+      </div>
+      <button class="dugme glavna" id="potvrdi" data-dron="${prijedlog.oznaka}">${ikona('kvacica')}<span>Potvrdi dodjelu ${prijedlog.oznaka}</span></button>`}
+    ${!drugi.length ? '' : `<span class="naziv">Ili izaberite drugi odgovarajući dron</span>
+      ${drugi.map(d => `<label class="izbor"><input type="radio" name="dron" value="${d.oznaka}"><b>${d.oznaka}</b><span>${d.operater}</span><b>${d.baterija} %</b></label>`).join('')}`}
+    <p class="sivo">${tekstNeponudjenih(neponudjeni)}</p>`;
+}
+
+function ekranNarudzbe({ korisnik, ruta }) {
+  // Današnje narudžbe: hitne na vrhu, zatim po vremenu prijema
+  const danasnje = () => ucitaj().narudzbe.filter(n => n.primljena.slice(0, 10) === DANAS)
+    .sort((a, b) => b.hitna - a.hitna || (a.primljena + a.broj).localeCompare(b.primljena + b.broj));
+  const prvaNova = () => danasnje().find(n => n.status === 'nova')?.broj;
+  let grupa = '', izabrana = prvaNova();
+  let gornjaPoruka = porukaNaVrhu(); // vidi se dok dispečer ne nastavi raditi
+
+  const red = n => `<tr data-broj="${n.broj}" aria-selected="${n.broj === izabrana}">
+    <td><button class="broj">${n.broj}</button>${n.hitna ? oznakaHitna : ''}</td>
+    <td>${sat(n.primljena)}</td>
+    <td>${n.partner}<span class="sivo">${nazivAdrese(n)}</span></td>
+    <td>${posiljka(n)}</td>
+    <td>${statusSRazlogom(n)}</td>
+    <td>${n.dron ?? '—'}</td></tr>`;
+
+  const crtaj = () => {
+    const sve = danasnje();
+    app.innerHTML = `${zaglavlje(korisnik, ruta)}<main>${gornjaPoruka}
+      <div class="red razmak"><h1>Narudžbe</h1><div class="cipovi">${GRUPE.map(([status, naziv]) =>
+        `<button class="cip" data-grupa="${status}" aria-pressed="${status === grupa}">${naziv} ${sve.filter(n => !status || n.status === status).length}</button>`).join('')}</div></div>
+      <div class="dispecer">
+        <div><div class="kartica tabela"><table class="lista">
+          <colgroup><col style="width:17%"><col style="width:10%"><col style="width:30%"><col style="width:17%"><col style="width:17%"><col></colgroup>
+          <thead><tr><th>Narudžba</th><th>Primljena</th><th>Partner i adresa isporuke</th><th>Pošiljka</th><th>Status</th><th>Dron</th></tr></thead>
+          <tbody>${sve.filter(n => !grupa || n.status === grupa).map(red).join('') || '<tr><td colspan="6" class="prazno">Nema narudžbi s ovim statusom.</td></tr>'}</tbody>
+        </table></div><p class="ispod">Hitne narudžbe su uvijek na vrhu, ostale su poredane po vremenu prijema.</p></div>
+        <section class="kartica dodjela">${panelDodjele(sve.find(n => n.broj === izabrana), ucitaj().dronovi)}</section>
+      </div></main>`;
+
+    gornjaPoruka = '';
+
+    app.querySelectorAll('.cip').forEach(c => c.addEventListener('click', () => { grupa = c.dataset.grupa; crtaj(); }));
+    app.querySelectorAll('tr[data-broj]').forEach(r => r.addEventListener('click', () => { izabrana = r.dataset.broj; crtaj(); }));
+
+    const potvrdi = app.querySelector('#potvrdi');
+    if (!potvrdi) return;
+    const izaberiDron = oznaka => { potvrdi.dataset.dron = oznaka; potvrdi.querySelector('span').textContent = `Potvrdi dodjelu ${oznaka}`; };
+    const prijedlog = potvrdi.dataset.dron;
+    app.querySelectorAll('input[name="dron"]').forEach(i => i.addEventListener('click', () => {
+      if (potvrdi.dataset.dron === i.value) i.checked = false; // drugi klik na isti dron vraća prijedlog sistema
+      izaberiDron(i.checked ? i.value : prijedlog);
+    }));
+    potvrdi.addEventListener('click', () => {
+      dodijeliDron(izabrana, potvrdi.dataset.dron);
+      jednim(potvrdi, () => { izabrana = prvaNova(); crtaj(); });
+    });
+  };
+  crtaj();
 }
 
 /* ---- Statični ekrani ---- */
@@ -805,7 +975,7 @@ const RUTE = {
   'nova-narudzba':         { uloga: 'partner', ekran: ekranNovaNarudzba },
   'narudzba':              { uloga: 'partner', ekran: ekranDetalji },
   'zaposlenici':           { uloga: 'partner', ekran: ekranSlike, slike: [['partner-zaposlenici', 'Zaposlenici']] },
-  'narudzbe':              { uloga: 'dispecer', ekran: ekranUIzradi },
+  'narudzbe':              { uloga: 'dispecer', ekran: ekranNarudzbe },
   'problematicne-dostave': { uloga: 'dispecer', ekran: ekranSlike, slike: [['dispecer-problematicne-dostave', 'Problematične dostave']] },
   'izvjestaji':            { uloga: 'menadzer', ekran: ekranUIzradi },
   'moji-letovi':           { uloga: 'operater', ekran: ekranSlike, telefoni: true, slike: [
