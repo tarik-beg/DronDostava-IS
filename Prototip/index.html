@@ -52,9 +52,11 @@ footer a { font-size: 14.5px; font-weight: 500; }
 .red { display: flex; align-items: center; gap: 14px; }
 .razmak { justify-content: space-between; }
 .putanja { display: flex; gap: 8px; margin-bottom: 4px; color: var(--sivi); }
+.podnaslov { margin-top: 5px; color: var(--sivi); }
+.naslov { margin-bottom: 20px; }
 
 /* Dugmad */
-.dugme { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 46px; padding: 0 20px; border: 1.5px solid transparent; border-radius: 6px; font: 600 16px/1 'Barlow', sans-serif; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.dugme { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 46px; padding: 0 18.5px; border: 1.5px solid transparent; border-radius: 6px; font: 600 16px/1 'Barlow', sans-serif; text-decoration: none; white-space: nowrap; cursor: pointer; }
 .glavna { background: var(--plava); color: #fff; }
 .sporedna { background: #fff; color: var(--tekst); border-color: var(--obrub); }
 .dugme:disabled { background: #E3E8EF; color: #56647A; cursor: default; }
@@ -62,7 +64,7 @@ footer a { font-size: 14.5px; font-weight: 500; }
 
 /* Polja */
 .polje { min-width: 0; }
-.polje label, .naziv { display: block; margin-bottom: 6px; font-size: 15px; font-weight: 600; line-height: 1.35; }
+.polje > label, .naziv { display: block; margin-bottom: 6px; font-size: 15px; font-weight: 600; line-height: 1.35; }
 .zvjezdica { color: var(--greska); }
 .opciono { color: var(--sivi); font-weight: 400; }
 .unos { position: relative; }
@@ -77,7 +79,7 @@ footer a { font-size: 14.5px; font-weight: 500; }
 /* Baneri i kratka obavijest */
 .baner { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; padding: 14px 17px; border-radius: 8px; }
 .baner > .ikona { width: 21px; height: 21px; }
-.baner b { font-weight: 700; }
+.baner b { display: block; font-size: 17px; font-weight: 700; }
 .b-greska { background: #FCE6E3; } .b-greska b, .b-greska > .ikona { color: var(--greska); }
 .b-uspjeh { background: #DAF2E4; } .b-uspjeh b, .b-uspjeh > .ikona { color: var(--uspjeh); }
 #obavijest { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); padding: 12px 20px; border-radius: 6px; background: var(--tamna); color: #fff; font-weight: 500; }
@@ -98,6 +100,74 @@ footer a { font-size: 14.5px; font-weight: 500; }
 .demo { margin-top: 18px; padding: 12px 14px; border-radius: 8px; background: var(--pozadina); font-size: 14.5px; }
 .demo table { margin-top: 6px; border-collapse: collapse; }
 .demo td { padding: 1px 18px 1px 0; }
+
+/* Oznake statusa */
+.oznaka { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 10px 0 9px; border-radius: 4px; font-size: 14.5px; font-weight: 600; white-space: nowrap; }
+.oznaka .ikona { width: 14px; height: 14px; stroke-width: 1.8; }
+.s-nova { background: #fff; color: var(--plava); box-shadow: inset 0 0 0 1.5px var(--plava); }
+.s-prihvacena { background: var(--izabrano); color: #123F96; }
+.s-dodijeljena { background: #C9DBFA; color: #0D3278; }
+.s-u-letu { background: var(--plava); color: #fff; }
+.s-isporucena { background: #DAF2E4; color: var(--uspjeh); }
+.s-odbijena { background: #FCE6E3; color: var(--greska); }
+.s-otkazana { background: #E3E8EF; color: #3C4A60; }
+.hitna { background: var(--hitno); color: var(--hitno-tekst); }
+
+/* Tabele */
+.tabela { padding: 0; overflow-x: auto; }
+table.lista { width: 100%; border-collapse: collapse; }
+.lista th, .lista td { padding: 11.25px 12px; text-align: left; vertical-align: middle; }
+.lista th { color: var(--sivi); font-size: 14.5px; font-weight: 600; line-height: 1.38; border-bottom: 1.5px solid var(--obrub); }
+.lista td { border-top: 1px solid var(--linija); line-height: 21px; }
+.lista tbody tr:first-child td { border-top: 0; }
+.lista .sivo { display: block; }
+.razlog { display: block; margin-top: 3px; color: var(--greska); font-size: 14.5px; font-weight: 500; }
+.prazno { padding: 24px 12px; color: var(--sivi); }
+.ispod { margin-top: 18px; color: var(--sivi); }
+
+/* Filter i obrazac narudžbe */
+.filter { margin: 20px 0; padding: 18px; }
+.mreza { display: grid; gap: 16px; }
+.k2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.k4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.filter .red { margin-top: 13px; gap: 28px; }
+.unos select { appearance: none; padding-right: 40px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%234A5A73' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5L7 7l5.500-5.500'/%3E%3C/svg%3E") no-repeat right 13px center; }
+.unos textarea { display: block; height: 66px; padding: 10px 13px; resize: vertical; }
+.jedinica { position: absolute; right: 13px; top: 0; line-height: 46px; color: var(--sivi); pointer-events: none; }
+.s-jedinicom input { padding-right: 40px; }
+.obrazac { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, .9fr); gap: 20px; align-items: start; margin-top: 18px; }
+.obrazac h2 { margin-bottom: 15px; }
+.obrazac .mreza + h2 { margin-top: 17px; }
+.mreza.mjere { gap: 16px; }
+.obrazac .mreza + .mreza, .obrazac .mreza + .polje, .obrazac .hitna-kutija + .polje { margin-top: 16px; }
+.izbori { gap: 8px; }
+.izbor { display: flex; align-items: center; gap: 11px; min-height: 46px; padding: 5px 14px; border: 1.5px solid var(--obrub); border-radius: 6px; background: #fff; cursor: pointer; }
+.izbor:has(:checked) { border: 2px solid var(--plava); padding: 4.5px 13.5px; background: var(--izabrano); font-weight: 600; }
+.izbor input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--plava); }
+.s-greskom .izbor { border-color: var(--greska); }
+.hitna-kutija { display: flex; align-items: center; gap: 12px; margin-top: 15px; padding: 12px 14px; border-radius: 6px; background: var(--hitno); line-height: 21px; cursor: pointer; }
+.hitna-kutija input { width: 22px; height: 22px; margin: 0; accent-color: var(--plava); }
+.hitna-kutija b { display: block; font-weight: 600; }
+.obrazac .dugmad { display: flex; gap: 10px; margin-top: 16px; }
+.mapa { display: block; width: 100%; border-radius: 8px; background: #DCE9FA; font: 500 12.5px 'Barlow', sans-serif; }
+
+/* Provjera uslova dostave */
+.pravila { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 18px; }
+.pravila li { display: flex; align-items: center; gap: 11px; line-height: 21px; }
+.pravila b { display: block; font-weight: 600; }
+.pravila i { display: flex; align-items: center; justify-content: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: #E3E8EF; color: #56647A; }
+.pravila .ikona { width: 14px; height: 14px; stroke-width: 2; }
+.pravila .da i { background: #DAF2E4; color: var(--uspjeh); }
+.pravila .ne i { background: #FCE6E3; color: var(--greska); }
+.pravila .ne span { color: var(--greska); }
+#provjera + .sivo { margin-top: 18px; }
+
+/* Detalji */
+.mreza.detalji { gap: 20px; align-items: start; }
+.baner .dugmad { display: flex; gap: 10px; margin-left: auto; }
+.podaci { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 20px; margin: 16px 0 0; line-height: 21px; }
+.podaci dt { color: var(--sivi); font-size: 14.5px; }
+.podaci dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 
 /* Statični ekrani */
 .staticno { padding: 14px 28px; }
@@ -166,11 +236,187 @@ const MENI = {
   it:       [['korisnicki-nalozi', 'Korisnički nalozi'], ['partneri', 'Partneri'], ['uvoz-podataka', 'Uvoz podataka']],
 };
 
-function pocetnoStanje() {
-  return { korisnik: null };
+// km od baze, aerodrom = km od aerodroma (samo gdje je adresa u zoni). Smjer je u stepenima i služi samo za crtež.
+const ADRESE = [
+  { naziv: 'Grbavička 14',         km: 4.2,  smjer: 47 },
+  { naziv: 'Logavina 21',          km: 2.9,  smjer: 20 },
+  { naziv: 'Kolodvorska 5',        km: 2.8,  smjer: 165 },
+  { naziv: 'Alipašina 40',         km: 3.0,  smjer: 140 },
+  { naziv: 'Vrbanja 1',            km: 2.4,  smjer: 335 },
+  { naziv: 'Vrazova 9',            km: 2.2,  smjer: 75 },
+  { naziv: 'Džemala Bijedića 60',  km: 4.0,  smjer: 178 },
+  { naziv: 'Koševo 11',            km: 3.0,  smjer: 110 },
+  { naziv: 'Kurta Schorka 36',     km: 5.6,  smjer: 218, aerodrom: 0.2 },
+  { naziv: 'Hadželi 114, Hadžići', km: 17.4, smjer: 195 },
+];
+const punaAdresa = naziv => naziv.includes(',') ? naziv : naziv + ', Sarajevo';
+const nadjiAdresu = unos => ADRESE.find(a => uporedivo(a.naziv) === uporedivo(unos).replace(/[\s,]*sarajevo$/, ''));
+
+const VRSTE = ['Lijekovi', 'Hrana', 'Rezervni dijelovi', 'Ostalo'];
+
+const BEGIC = 'Apoteka Begić', VRELO = 'Apoteka Vrelo', NISAN = 'Auto dijelovi Nišan', KIBLA = 'Restoran Kibla';
+const HARIS  = ['Haris', 'Alić', '+387 61 555 014'];
+const AMRA   = ['Amra', 'Suljić', '+387 61 555 022'];
+const EMINA  = ['Emina', 'Kurtović', '+387 62 555 031'];
+const JASMIN = ['Jasmin', 'Pašić', '+387 63 555 047'];
+
+// broj, partner, primljena, status, adresa isporuke, vrsta, težina, ostalo
+const POCETNE_NARUDZBE = [
+  // 22.12. i 21.12.2026: s ekrana partnera i dispečera
+  ['N-4821', BEGIC, '2026-12-22T14:02', 'nova',        'Grbavička 14',        'Lijekovi',          0.8, { primalac: HARIS, paket: [20, 15, 10], hitna: true }],
+  ['N-4819', KIBLA, '2026-12-22T13:58', 'nova',        'Koševo 11',           'Hrana',             1.2],
+  ['N-4817', VRELO, '2026-12-22T13:51', 'dodijeljena', 'Vrbanja 1',           'Lijekovi',          0.3, { hitna: true, dron: 'SD-03', predvidjeno: '2026-12-22T14:16' }],
+  ['N-4815', NISAN, '2026-12-22T13:44', 'nova',        'Džemala Bijedića 60', 'Rezervni dijelovi', 2.2],
+  ['N-4812', BEGIC, '2026-12-22T13:38', 'u letu',      'Kolodvorska 5',       'Lijekovi',          1.1, { primalac: AMRA, paket: [25, 18, 12], dron: 'SD-09', predvidjeno: '2026-12-22T14:15' }],
+  ['N-4810', BEGIC, '2026-12-22T13:30', 'odbijena',    'Logavina 21',         'Lijekovi',          3.1, { primalac: EMINA, paket: [38, 28, 20] }],
+  ['N-4806', KIBLA, '2026-12-22T13:22', 'isporučena',  'Vrazova 9',           'Hrana',             1.6, { dron: 'SD-05', predvidjeno: '2026-12-22T13:40', isporuceno: '2026-12-22T13:37' }],
+  ['N-4774', BEGIC, '2026-12-21T17:12', 'isporučena',  'Grbavička 14',        'Lijekovi',          0.4, { primalac: HARIS, paket: [15, 10, 8], predvidjeno: '2026-12-21T17:45', isporuceno: '2026-12-21T17:41' }],
+  ['N-4752', BEGIC, '2026-12-21T11:05', 'otkazana',    'Alipašina 40',        'Lijekovi',          0.6, { primalac: JASMIN, paket: [20, 12, 10] }],
+  // Novembar 2026, Apoteka Begić: 8 isporučenih (7 u roku, 1 kasni), 1 odbijena, 1 otkazana
+  ['N-3625', BEGIC, '2026-11-30T19:20', 'isporučena',  'Grbavička 14',        'Lijekovi',          0.6, { primalac: HARIS, paket: [20, 15, 10], predvidjeno: '2026-11-30T19:41', isporuceno: '2026-11-30T19:38' }],
+  ['N-3353', BEGIC, '2026-11-25T17:45', 'isporučena',  'Alipašina 40',        'Lijekovi',          2.1, { primalac: JASMIN, paket: [35, 25, 20], predvidjeno: '2026-11-25T18:05', isporuceno: '2026-11-25T18:01' }],
+  ['N-3079', BEGIC, '2026-11-20T12:10', 'otkazana',    'Logavina 21',         'Lijekovi',          0.8, { primalac: EMINA, paket: [20, 15, 10] }],
+  ['N-2973', BEGIC, '2026-11-18T15:30', 'isporučena',  'Kolodvorska 5',       'Lijekovi',          1.5, { primalac: AMRA, paket: [30, 20, 15], predvidjeno: '2026-11-18T15:49', isporuceno: '2026-11-18T16:07' }], // kasni
+  ['N-2860', BEGIC, '2026-11-16T08:55', 'isporučena',  'Grbavička 14',        'Lijekovi',          0.4, { primalac: HARIS, paket: [15, 10, 8], predvidjeno: '2026-11-16T09:16', isporuceno: '2026-11-16T09:12' }],
+  ['N-2648', BEGIC, '2026-11-12T13:18', 'odbijena',    'Kurta Schorka 36',    'Lijekovi',          0.7, { primalac: AMRA, paket: [20, 15, 10] }],
+  ['N-2537', BEGIC, '2026-11-10T10:22', 'isporučena',  'Logavina 21',         'Lijekovi',          0.7, { primalac: EMINA, paket: [20, 15, 10], predvidjeno: '2026-11-10T10:43', isporuceno: '2026-11-10T10:40' }],
+  ['N-2326', BEGIC, '2026-11-06T16:05', 'isporučena',  'Alipašina 40',        'Lijekovi',          0.9, { primalac: JASMIN, paket: [25, 15, 10], predvidjeno: '2026-11-06T16:25', isporuceno: '2026-11-06T16:25' }], // tačno na vrijeme
+  ['N-2215', BEGIC, '2026-11-04T11:40', 'isporučena',  'Kolodvorska 5',       'Lijekovi',          1.2, { primalac: AMRA, paket: [25, 20, 12], predvidjeno: '2026-11-04T12:00', isporuceno: '2026-11-04T11:58' }],
+  ['N-2104', BEGIC, '2026-11-02T09:14', 'isporučena',  'Grbavička 14',        'Lijekovi',          0.5, { primalac: HARIS, paket: [18, 12, 8], predvidjeno: '2026-11-02T09:35', isporuceno: '2026-11-02T09:31' }],
+  // Novembar 2026, Restoran Kibla
+  ['N-3522', KIBLA, '2026-11-28T19:05', 'isporučena',  'Koševo 11',           'Hrana',             1.8, { predvidjeno: '2026-11-28T19:25', isporuceno: '2026-11-28T19:22' }],
+  ['N-3140', KIBLA, '2026-11-21T13:35', 'otkazana',    'Vrazova 9',           'Hrana',             1.1],
+  ['N-2705', KIBLA, '2026-11-13T18:40', 'isporučena',  'Vrazova 9',           'Hrana',             2.0, { predvidjeno: '2026-11-13T18:58', isporuceno: '2026-11-13T19:11' }],
+  ['N-2270', KIBLA, '2026-11-05T12:15', 'isporučena',  'Koševo 11',           'Hrana',             1.4, { predvidjeno: '2026-11-05T12:36', isporuceno: '2026-11-05T12:30' }],
+];
+
+function pocetnaNarudzba([broj, partner, primljena, status, adresa, vrsta, tezina, o = {}]) {
+  const [ime, prezime, telefon] = o.primalac ?? [];
+  const [duzina, sirina, visina] = o.paket ?? [];
+  const n = {
+    broj, partner, primljena, status, adresa: punaAdresa(adresa), vrsta, tezina, duzina, sirina, visina, ime, prezime, telefon,
+    email: '', preuzimanje: KORISNICI['selma.begic'].adresa, datum: primljena.slice(0, 10), vrijeme: 'Što prije', napomena: '', unio: 'Selma Begić',
+    hitna: Boolean(o.hitna), dron: o.dron ?? null, predvidjeno: o.predvidjeno ?? null, isporuceno: o.isporuceno ?? null,
+  };
+  if (status === 'odbijena') n.razlozi = prekrsenaPravila(n);
+  return n;
 }
 
-/* ===================== 3. Stanje u localStorage ===================== */
+function pocetnoStanje() {
+  return { korisnik: null, sljedeciBroj: 4822, narudzbe: POCETNE_NARUDZBE.map(pocetnaNarudzba) };
+}
+
+/* ===================== 3. Pravila ===================== */
+
+const NAJVISE = { km: 10, aerodrom: 1.5, tezina: 2.5, duzina: 40, sirina: 30, visina: 25 };
+const DRUGI_NACIN = ' ili kupcu ponudite drugi način dostave.';
+
+// Četiri pravila dostave. ok: true = ispunjeno, false = prekršeno, null = podatak još nije unesen.
+function provjeriPravila(n) {
+  const a = nadjiAdresu(n.adresa ?? '');
+  const mjere = ['duzina', 'sirina', 'visina'];
+  const paketUnesen = mjere.every(m => n[m] > 0);
+  const paketPrevelik = mjere.some(m => n[m] > NAJVISE[m]);
+  const paket = mjere.map(m => broj(n[m])).join(' × ') + ' cm';
+  return [
+    {
+      ok: a ? a.km <= NAJVISE.km : null,
+      naslov: a ? `Udaljenost ${broj(a.km)} km` : 'Udaljenost',
+      uslov: 'Dozvoljeno do 10 km od baze',
+      prekrsaj: a && `Prelazi dozvoljenih 10 km za ${broj(a.km - NAJVISE.km)} km`,
+      razlog: a && `Udaljenost ${broj(a.km)} km prelazi dozvoljenih 10 km`,
+      kratko: 'Udaljenost prelazi 10 km',
+      savjet: 'Provjerite adresu isporuke' + DRUGI_NACIN,
+    },
+    {
+      ok: a ? !(a.aerodrom < NAJVISE.aerodrom) : null,
+      naslov: a?.aerodrom < NAJVISE.aerodrom ? 'U zoni aerodroma' : a ? 'Izvan zone aerodroma' : 'Zona aerodroma',
+      uslov: 'Zabranjeno 1,5 km oko aerodroma',
+      prekrsaj: a && `Na ${broj(a.aerodrom)} km od aerodroma, zabranjeno 1,5 km`,
+      razlog: a && `Adresa je u zoni aerodroma, na ${broj(a.aerodrom)} km, a zabranjeno je 1,5 km`,
+      kratko: 'Adresa je u zoni aerodroma',
+      savjet: 'Provjerite adresu isporuke' + DRUGI_NACIN,
+    },
+    {
+      ok: n.tezina > 0 ? n.tezina <= NAJVISE.tezina : null,
+      naslov: n.tezina > 0 ? `Težina ${broj(n.tezina)} kg` : 'Težina',
+      uslov: 'Dozvoljeno do 2,5 kg',
+      prekrsaj: `Prelazi dozvoljenih 2,5 kg za ${broj(n.tezina - NAJVISE.tezina)} kg`,
+      razlog: `Težina ${broj(n.tezina)} kg prelazi dozvoljenih 2,5 kg`,
+      kratko: 'Težina prelazi 2,5 kg',
+      savjet: 'Smanjite težinu pošiljke' + DRUGI_NACIN,
+    },
+    {
+      ok: paketPrevelik ? false : paketUnesen ? true : null,
+      naslov: paketUnesen ? `Dimenzije ${paket}` : 'Dimenzije',
+      uslov: 'Dozvoljeno do 40 × 30 × 25 cm',
+      prekrsaj: 'Prelaze dozvoljenih 40 × 30 × 25 cm',
+      razlog: `Dimenzije ${paket} prelaze dozvoljenih 40 × 30 × 25 cm`,
+      kratko: 'Dimenzije prelaze 40 × 30 × 25 cm',
+      savjet: 'Smanjite pakovanje' + DRUGI_NACIN,
+    },
+  ];
+}
+
+const prekrsenaPravila = n => provjeriPravila(n).filter(p => p.ok === false).map(({ razlog, kratko, savjet }) => ({ razlog, kratko, savjet }));
+
+// Unos s obrasca je tekst. Broj ima decimalni zarez, a datum oblik DD.MM.GGGG.
+const citajBroj = t => /^-?\d+(,\d+)?$/.test(t) ? Number(t.replace(',', '.')) : NaN;
+
+function citajDatum(t) {
+  const m = t.replace(/\s/g, '').match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})\.?$/);
+  if (!m) return null;
+  const iso = `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+  const d = new Date(iso + 'T00:00Z');
+  return !isNaN(d) && d.toISOString().slice(0, 10) === iso ? iso : null; // odbija npr. 31.02.2026.
+}
+
+// Greške po poljima obrasca. Prazan objekat znači da je unos ispravan.
+function validirajNarudzbu(u, adresaPartnera) {
+  const g = {};
+  const obavezna = {
+    ime: 'Unesite ime primaoca.', prezime: 'Unesite prezime primaoca.', telefon: 'Unesite telefon primaoca.',
+    preuzimanje: 'Unesite adresu preuzimanja.', adresa: 'Unesite adresu isporuke.', vrsta: 'Izaberite vrstu pošiljke.',
+    tezina: 'Unesite težinu pošiljke.', duzina: 'Unesite dužinu pošiljke.', sirina: 'Unesite širinu pošiljke.', visina: 'Unesite visinu pošiljke.',
+    datum: 'Unesite željeni datum.', vrijeme: 'Izaberite željeno vrijeme.',
+  };
+  for (const id in obavezna) if (!u[id]) g[id] = obavezna[id];
+  const provjeri = (id, ispravno, tekst) => { if (u[id] && !g[id] && !ispravno) g[id] = tekst; };
+
+  provjeri('telefon', /^(\+387|0)\d{8,9}$/.test(u.telefon.replace(/\s/g, '')), 'Unesite ispravan broj: +387 ili 0, pa 8 ili 9 cifara.');
+  provjeri('email', /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(u.email), 'Unesite potpunu e-mail adresu, npr. ime@primjer.ba.');
+  provjeri('preuzimanje', nadjiAdresu(u.preuzimanje) || uporedivo(u.preuzimanje) === uporedivo(adresaPartnera), 'Adresa nije pronađena.');
+  provjeri('adresa', nadjiAdresu(u.adresa), 'Adresa nije pronađena.');
+  for (const [id, naziv, primjer] of [['tezina', 'Težina', '0,8'], ['duzina', 'Dužina', '20'], ['sirina', 'Širina', '15'], ['visina', 'Visina', '10']]) {
+    provjeri(id, !isNaN(citajBroj(u[id])), `Unesite broj, npr. ${primjer}.`);
+    provjeri(id, citajBroj(u[id]) > 0, `${naziv} mora biti veća od 0.`);
+  }
+  const dan = citajDatum(u.datum);
+  provjeri('datum', dan, 'Unesite datum u obliku DD.MM.GGGG.');
+  provjeri('datum', dan >= DANAS, 'Datum ne može biti u prošlosti.');
+  provjeri('vrijeme', !(dan === DANAS && u.vrijeme < sat(SADA)), 'Izabrano vrijeme je prošlo.');
+  return g;
+}
+
+// Sprema ispravan unos. Prekršeno pravilo ne blokira slanje, nego narudžba dobija status „odbijena“ i razloge.
+function spremiNarudzbu(u, korisnik) {
+  let n;
+  izmijeni(s => {
+    n = {
+      broj: 'N-' + s.sljedeciBroj++, partner: korisnik.firma, primljena: SADA, unio: korisnik.ime,
+      ime: u.ime, prezime: u.prezime, telefon: u.telefon, email: u.email, preuzimanje: u.preuzimanje, adresa: u.adresa, vrsta: u.vrsta,
+      tezina: citajBroj(u.tezina), duzina: citajBroj(u.duzina), sirina: citajBroj(u.sirina), visina: citajBroj(u.visina),
+      datum: citajDatum(u.datum), vrijeme: u.vrijeme, hitna: Boolean(u.hitna), napomena: u.napomena,
+      dron: null, predvidjeno: null, isporuceno: null,
+    };
+    n.razlozi = prekrsenaPravila(n);
+    n.status = n.razlozi.length ? 'odbijena' : 'nova';
+    s.narudzbe.push(n);
+  });
+  return n;
+}
+
+/* ===================== 4. Stanje u localStorage ===================== */
 
 const KLJUC = 'skydrop';
 
@@ -188,7 +434,7 @@ function izmijeni(izmjena) {
   localStorage.setItem(KLJUC, JSON.stringify(s));
 }
 
-/* ===================== 4. Dijelovi ekrana ===================== */
+/* ===================== 5. Dijelovi ekrana ===================== */
 
 const app = document.getElementById('app');
 
@@ -222,16 +468,55 @@ function zaglavlje(korisnik, aktivna) {
   </header>`;
 }
 
+const IKONA_STATUSA = { 'nova': 'krug', 'prihvaćena': 'kvacica', 'dodijeljena': 'paket', 'u letu': 'gore', 'isporučena': 'kvacica', 'odbijena': 'iks', 'otkazana': 'crta' };
+const oznakaStatusa = status => `<span class="oznaka s-${uporedivo(status).replace(' ', '-')}">${ikona(IKONA_STATUSA[status])}${status}</span>`;
+const oznakaHitna = `<span class="oznaka hitna">${ikona('upozorenje')}hitna</span>`;
+
+const padajuca = (id, opcije, izabrana) => `<select id="${id}" name="${id}">${opcije.map(([v, t]) => `<option value="${esc(v)}" ${v === izabrana ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+const nazivAdrese = n => nadjiAdresu(n.adresa).naziv;
+const posiljka = n => `${n.vrsta === 'Rezervni dijelovi' ? 'Dijelovi' : n.vrsta}, ${broj(n.tezina)} kg`;
+const statusSRazlogom = n => oznakaStatusa(n.status) + (n.razlozi ?? []).map(r => `<span class="razlog">${r.kratko}</span>`).join('');
+const unosSForme = forma => Object.fromEntries([...new FormData(forma)].map(([k, v]) => [k, v.trim()]));
+
+// Lista pravila s kvačicom, iksom ili crtom (podatak još nije unesen)
+const listaPravila = pravila => `<ul class="pravila">${pravila.map(p => `
+  <li class="${p.ok === null ? '' : p.ok ? 'da' : 'ne'}"><i>${ikona(p.ok === null ? 'crta' : p.ok ? 'kvacica' : 'iks')}</i>
+    <div><b>${p.naslov}</b><span class="sivo">${p.ok === false ? p.prekrsaj : p.uslov}</span></div></li>`).join('')}</ul>`;
+
+// Šema zone dostave: krug od 10 km oko baze i zabranjena zona aerodroma
+function mapa(adresa) {
+  const KM = 14.06, tacka = (km, smjer) => [186 + km * KM * Math.cos(smjer * Math.PI / 180), 153.5 - km * KM * Math.sin(smjer * Math.PI / 180)].map(v => v.toFixed(1));
+  const [ax, ay] = tacka(5.8, 218);
+  let isporuka = '';
+  if (adresa) {
+    const daleko = adresa.km > 11.6; // adresa izvan crteža stoji uz njegov rub
+    const [x, y] = tacka(daleko ? 11.6 : adresa.km, adresa.smjer);
+    const lijevo = adresa.smjer > 90 && adresa.smjer < 270;
+    const natpis = daleko ? `x="${x}" y="${+y + 16}" text-anchor="middle"` : `x="${lijevo ? x - 13 : +x + 13}" y="${y - 9}" text-anchor="${lijevo ? 'end' : 'start'}"`;
+    isporuka = `<path d="M186 153.5L${x} ${y}" stroke="#1450C4" stroke-width="2.5"/>
+      <path transform="translate(${x} ${y})" d="M0 0C-3-6-7.500-9.500-7.500-14.500a7.500 7.500 0 0 1 15 0C7.500-9.500 3-6 0 0z" fill="#1450C4"/><circle cx="${x}" cy="${y - 14.5}" r="2.8" fill="#fff"/>
+      <text ${natpis} font-size="13" font-weight="600" fill="#0E1B2E">Isporuka</text>`;
+  }
+  return `<svg class="mapa" viewBox="0 0 372 307" role="img" aria-label="Zona dostave od 10 km i zona aerodroma">
+    <circle cx="186" cy="153.5" r="140.6" fill="#F5F9FF" stroke="#0C1E3C" stroke-width="1.6"/>
+    <circle cx="186" cy="153.5" r="70.3" fill="none" stroke="#A9BEDC" stroke-width="1.2" stroke-dasharray="4 5"/>
+    <text x="190" y="28" fill="#0E1B2E">10 km</text><text x="190" y="97" fill="#4A5A73">5 km</text>
+    <circle cx="${ax}" cy="${ay}" r="21.1" fill="#FCE6E3" stroke="#AE1F16" stroke-width="1.5"/><text x="${ax}" y="${+ay + 35}" text-anchor="middle" fill="#AE1F16">Aerodrom 1,5 km</text>
+    ${isporuka}
+    <rect x="179.500" y="147" width="13" height="13" fill="#0C1E3C"/><text x="186" y="176" text-anchor="middle" font-size="13" font-weight="600" fill="#0E1B2E">Baza</text>
+  </svg>`;
+}
+
 function baner(vrsta, naslov) {
   return `<div class="baner b-${vrsta}" role="alert">${ikona(vrsta === 'uspjeh' ? 'kvacica' : 'upozorenje')}<div><b>${esc(naslov)}</b></div></div>`;
 }
 
 // Polje s nazivom, oznakom obaveznosti, pomoći i mjestom za grešku
 function polje(id, naziv, o = {}) {
-  const kontrola = o.kontrola ?? `<input id="${id}" type="${o.tip ?? 'text'}" value="${esc(o.vrijednost)}" placeholder="${o.primjer ?? ''}" maxlength="${o.najvise ?? 200}" autocomplete="off">`;
+  const kontrola = o.kontrola ?? `<input id="${id}" name="${id}" type="${o.tip ?? 'text'}" value="${esc(o.vrijednost)}" placeholder="${o.primjer ?? ''}" maxlength="${o.najvise ?? 200}" autocomplete="off" ${o.lista ? `list="${o.lista}"` : ''}>`;
   return `<div class="polje" data-polje="${id}">
     <label for="${id}">${naziv} ${o.opciono ? '<span class="opciono">(opciono)</span>' : '<span class="zvjezdica" aria-hidden="true">*</span>'}</label>
-    <div class="unos">${kontrola}</div>
+    <div class="unos ${o.jedinica ? 's-jedinicom' : ''}">${kontrola}${o.jedinica ? `<span class="jedinica">${o.jedinica}</span>` : ''}</div>
     <p class="greska" id="${id}-greska" hidden></p>
     ${o.pomoc ? `<p class="pomoc">${o.pomoc}</p>` : ''}
   </div>`;
@@ -280,7 +565,7 @@ function jednim(dugme, dalje) {
   setTimeout(() => { if (location.hash === ruta) dalje(); }, 500);
 }
 
-/* ===================== 5. Ekrani ===================== */
+/* ===================== 6. Ekrani ===================== */
 
 function ekranPrijava() {
   app.innerHTML = `<div class="prijava">
@@ -316,10 +601,185 @@ function ekranPrijava() {
     if (prikaziGreske(forma, greske)) return;
     jednim(forma.querySelector('button'), () => {
       izmijeni(s => { s.korisnik = ime; });
+      filter = POCETNI_FILTER;
       idi(MENI[KORISNICI[ime].uloga][0][0]);
     });
   });
 }
+
+/* ---- Partner ---- */
+
+const POCETNI_FILTER = { od: '01.12.2026.', do: '22.12.2026.', status: '', trazi: '' };
+let filter = POCETNI_FILTER;
+
+const RADNJE = { 'u letu': 'Prati', 'odbijena': 'Razlog', 'isporučena': 'Potvrda' }; // za ostale statuse: Detalji
+
+function redNarudzbe(n) {
+  const radnja = RADNJE[n.status] ?? 'Detalji';
+  const vrijeme = n.isporuceno ? `${danMjesec(n.isporuceno)} ${sat(n.isporuceno)}` : n.predvidjeno ? `oko ${sat(n.predvidjeno)}` : '—';
+  return `<tr data-broj="${n.broj}">
+    <td><b>${n.broj}</b>${n.hitna ? '<span class="sivo">hitna</span>' : ''}</td>
+    <td>${danMjesec(n.primljena)} ${sat(n.primljena)}</td>
+    <td>${esc(n.ime)} ${esc(n.prezime)}<span class="sivo">${nazivAdrese(n)}</span></td>
+    <td>${posiljka(n)}</td>
+    <td>${statusSRazlogom(n)}</td>
+    <td>${vrijeme}</td>
+    <td>${radnja === 'Prati' || radnja === 'Potvrda' ? `<button class="link" data-bez-funkcije>${radnja}</button>` : `<a href="#/narudzba/${n.broj}">${radnja}</a>`}</td>
+  </tr>`;
+}
+
+function ekranMojeNarudzbe({ s, korisnik, ruta }) {
+  const od = citajDatum(filter.od), kraj = citajDatum(filter.do), trazi = uporedivo(filter.trazi);
+  const narudzbe = s.narudzbe
+    .filter(n => n.partner === korisnik.firma)
+    .filter(n => (!od || n.primljena.slice(0, 10) >= od) && (!kraj || n.primljena.slice(0, 10) <= kraj))
+    .filter(n => !filter.status || n.status === filter.status)
+    .filter(n => uporedivo(`${n.broj} ${n.ime} ${n.prezime}`).includes(trazi))
+    .sort((a, b) => (b.primljena + b.broj).localeCompare(a.primljena + a.broj));
+
+  app.innerHTML = `${zaglavlje(korisnik, ruta)}<main>${porukaNaVrhu()}
+    <div class="red razmak"><h1>Moje narudžbe</h1><a class="dugme glavna" href="#/nova-narudzba">${ikona('plus')}Nova narudžba</a></div>
+    <form class="kartica filter" novalidate>
+      <div class="mreza k4">
+        ${polje('od', 'Od datuma', { opciono: true, vrijednost: filter.od, primjer: 'DD.MM.GGGG.' })}
+        ${polje('do', 'Do datuma', { opciono: true, vrijednost: filter.do, primjer: 'DD.MM.GGGG.' })}
+        ${polje('status', 'Status', { opciono: true, kontrola: padajuca('status', [['', 'Svi statusi'], ...Object.keys(IKONA_STATUSA).map(x => [x, x])], filter.status) })}
+        ${polje('trazi', 'Broj narudžbe ili primalac', { opciono: true, vrijednost: filter.trazi, primjer: 'npr. N-4821' })}
+      </div>
+      <div class="red"><button class="dugme sporedna">Primijeni filter</button><button type="button" class="link bez-crte" id="ponisti">Poništi filter</button></div>
+    </form>
+    <div class="kartica tabela"><table class="lista">
+      <colgroup><col style="width:13%"><col style="width:12%"><col style="width:22%"><col style="width:15%"><col style="width:19%"><col style="width:12%"><col></colgroup>
+      <thead><tr><th>Narudžba</th><th>Primljena</th><th>Primalac i adresa</th><th>Pošiljka</th><th>Status</th><th>Procjena / isporuka</th><th aria-label="Radnja"></th></tr></thead>
+      <tbody>${narudzbe.map(redNarudzbe).join('') || '<tr><td colspan="7" class="prazno">Nema narudžbi za izabrani filter.</td></tr>'}</tbody>
+    </table></div>
+    <p class="ispod">Prikazane su samo narudžbe Vaše firme.</p>
+  </main>`;
+
+  const forma = app.querySelector('form');
+  brisiGreskuPriUnosu(forma);
+  forma.addEventListener('submit', e => {
+    e.preventDefault();
+    const u = unosSForme(forma), greske = {};
+    for (const id of ['od', 'do']) if (u[id] && !citajDatum(u[id])) greske[id] = 'Unesite datum u obliku DD.MM.GGGG.';
+    if (!greske.od && !greske.do && u.od && u.do && citajDatum(u.do) < citajDatum(u.od)) greske.do = 'Ne može biti prije početnog datuma.';
+    if (prikaziGreske(forma, greske)) return;
+    filter = u;
+    prikazi();
+  });
+  app.querySelector('#ponisti').addEventListener('click', () => {
+    filter = { od: '', do: '', status: '', trazi: '' };
+    prikazi();
+  });
+}
+
+function ekranNovaNarudzba({ s, korisnik, ruta, parametar }) {
+  // S brojem narudžbe u adresi obrazac se otvara s njenim podacima („Ispravi i pošalji ponovo“)
+  const uzor = parametar ? s.narudzbe.find(n => n.broj === parametar && n.partner === korisnik.firma) : null;
+  if (parametar && !uzor) return preusmjeri('moje-narudzbe', 'Nemate pristup toj stranici.');
+  const v = uzor
+    ? { ...uzor, datum: datum(uzor.datum), tezina: broj(uzor.tezina), duzina: broj(uzor.duzina), sirina: broj(uzor.sirina), visina: broj(uzor.visina) }
+    : { preuzimanje: korisnik.adresa, datum: datum(DANAS), vrijeme: 'Što prije' };
+  const vremena = ['Što prije'];
+  for (let m = 7 * 60; m <= 21 * 60; m += 30) vremena.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
+
+  app.innerHTML = `${zaglavlje(korisnik, ruta)}<main>${porukaNaVrhu()}
+    <p class="putanja"><a href="#/moje-narudzbe">Moje narudžbe</a><span>/</span><span>Nova narudžba</span></p>
+    <h1>Nova narudžba</h1>
+    <p class="podnaslov">Polja označena sa <span class="zvjezdica">*</span> su obavezna.</p>
+    <div class="obrazac">
+      <form class="kartica" novalidate>
+        <h2>Primalac</h2>
+        <div class="mreza k2">
+          ${polje('ime', 'Ime', { vrijednost: v.ime, najvise: 50 })}
+          ${polje('prezime', 'Prezime', { vrijednost: v.prezime, najvise: 50 })}
+          ${polje('telefon', 'Telefon', { vrijednost: v.telefon, pomoc: 'Link za praćenje stiže e-mailom, a SMS-om ako e-mail nije unesen.' })}
+          ${polje('email', 'E-mail', { opciono: true, vrijednost: v.email, primjer: 'ime@primjer.ba' })}
+        </div>
+        <h2>Adrese</h2>
+        <div class="mreza k2">
+          ${polje('preuzimanje', 'Adresa preuzimanja', { vrijednost: v.preuzimanje, pomoc: 'Preuzeto iz podataka partnera.', lista: 'adrese' })}
+          ${polje('adresa', 'Adresa isporuke', { vrijednost: v.adresa, pomoc: '<span id="adresa-nadjena"></span>', lista: 'adrese' })}
+        </div>
+        <h2>Pošiljka</h2>
+        <div class="mreza"><div class="polje" data-polje="vrsta" role="radiogroup" aria-labelledby="vrsta-naziv">
+          <span class="naziv" id="vrsta-naziv">Vrsta pošiljke <span class="zvjezdica" aria-hidden="true">*</span></span>
+          <div class="mreza k2 izbori">${VRSTE.map(x => `<label class="izbor"><input type="radio" name="vrsta" value="${x}" ${x === v.vrsta ? 'checked' : ''}>${x}</label>`).join('')}</div>
+          <p class="greska" id="vrsta-greska" hidden></p>
+        </div></div>
+        <div class="mreza k4 mjere">
+          ${polje('tezina', 'Težina', { vrijednost: v.tezina, jedinica: 'kg', pomoc: 'Najviše 2,5 kg.' })}
+          ${polje('duzina', 'Dužina', { vrijednost: v.duzina, jedinica: 'cm' })}
+          ${polje('sirina', 'Širina', { vrijednost: v.sirina, jedinica: 'cm' })}
+          ${polje('visina', 'Visina', { vrijednost: v.visina, jedinica: 'cm' })}
+        </div>
+        <h2>Isporuka</h2>
+        <div class="mreza k2">
+          ${polje('datum', 'Željeni datum', { vrijednost: v.datum, primjer: 'DD.MM.GGGG.' })}
+          ${polje('vrijeme', 'Željeno vrijeme', { kontrola: padajuca('vrijeme', vremena.map(x => [x, x]), v.vrijeme), pomoc: 'Dostava radi od 07:00 do 21:00.' })}
+        </div>
+        <label class="hitna-kutija"><input type="checkbox" name="hitna" ${v.hitna ? 'checked' : ''}><span><b>Hitna pošiljka</b><span class="sivo">Narudžba ide na vrh dispečerske liste.</span></span></label>
+        ${polje('napomena', 'Napomena', { opciono: true, kontrola: `<textarea id="napomena" name="napomena" placeholder="npr. pozvoniti na interfon 7">${esc(v.napomena)}</textarea>` })}
+        <div class="dugmad"><button class="dugme glavna">Pošalji narudžbu</button><a class="dugme sporedna" href="#/moje-narudzbe">Odustani</a></div>
+        <datalist id="adrese">${ADRESE.map(a => `<option value="${punaAdresa(a.naziv)}">`).join('')}</datalist>
+      </form>
+      <section class="kartica"><h2>Provjera uslova dostave</h2><div id="provjera"></div>
+        <p class="sivo">Provjera se osvježava dok unosite podatke. Konačan odgovor dobijate nakon slanja.</p></section>
+    </div>
+  </main>`;
+
+  const forma = app.querySelector('form');
+  const osvjeziProvjeru = () => {
+    const u = unosSForme(forma), adresa = nadjiAdresu(u.adresa);
+    const brojevi = Object.fromEntries(['tezina', 'duzina', 'sirina', 'visina'].map(id => [id, citajBroj(u[id])]));
+    app.querySelector('#provjera').innerHTML = mapa(adresa) + listaPravila(provjeriPravila({ adresa: u.adresa, ...brojevi }));
+    app.querySelector('#adresa-nadjena').textContent = adresa ? 'Adresa je pronađena.' : '';
+  };
+  osvjeziProvjeru();
+  brisiGreskuPriUnosu(forma);
+  forma.addEventListener('input', osvjeziProvjeru);
+  forma.addEventListener('submit', e => {
+    e.preventDefault();
+    const dugme = forma.querySelector('.glavna');
+    if (dugme.disabled) return;
+    const u = unosSForme(forma);
+    if (prikaziGreske(forma, validirajNarudzbu(u, korisnik.adresa))) return;
+    const n = spremiNarudzbu(u, korisnik);
+    jednim(dugme, () => {
+      if (n.status === 'odbijena') return idi('narudzba/' + n.broj);
+      poruka = ['uspjeh', `Narudžba ${n.broj} je prihvaćena.`];
+      filter = POCETNI_FILTER;
+      idi('moje-narudzbe');
+    });
+  });
+}
+
+function ekranDetalji({ s, korisnik, parametar }) {
+  const n = s.narudzbe.find(x => x.broj === parametar && x.partner === korisnik.firma);
+  if (!n) return preusmjeri('moje-narudzbe', 'Nemate pristup toj stranici.');
+  const razlozi = n.razlozi ?? [];
+  const savjet = razlozi.length > 1 ? 'Ispravite podatke' + DRUGI_NACIN : razlozi[0]?.savjet;
+  const pravila = provjeriPravila(n).sort((a, b) => a.ok - b.ok); // prekršena prva
+  const podaci = [
+    ['Primljena', `${datum(n.primljena)} ${sat(n.primljena)}`], ['Vrsta', n.vrsta],
+    ['Primalac', `${n.ime} ${n.prezime}`], ['Telefon', n.telefon],
+    ['Adresa isporuke', punaAdresa(nazivAdrese(n))], ['Unijela', n.unio],
+  ];
+  app.innerHTML = `${zaglavlje(korisnik, 'moje-narudzbe')}<main>
+    <p class="putanja"><a href="#/moje-narudzbe">Moje narudžbe</a><span>/</span><span>${n.broj}</span></p>
+    <div class="red naslov"><h1>Narudžba ${n.broj}</h1>${oznakaStatusa(n.status)}</div>
+    ${n.status !== 'odbijena' ? '' : `<div class="baner b-greska">${ikona('upozorenje')}
+      <div>${razlozi.map(r => `<b>${r.razlog}</b>`).join('')}<span>${savjet}</span></div>
+      <div class="dugmad"><a class="dugme glavna" href="#/nova-narudzba/${n.broj}">Ispravi i pošalji ponovo</a><a class="dugme sporedna" href="#/moje-narudzbe">Nazad na narudžbe</a></div>
+    </div>`}
+    <div class="mreza k2 detalji">
+      <section class="kartica"><h2>Rezultat provjere</h2>${listaPravila(pravila)}</section>
+      <section class="kartica"><h2>Podaci narudžbe</h2><dl class="podaci">${podaci.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl></section>
+    </div>
+  </main>`;
+}
+
+/* ---- Statični ekrani ---- */
 
 // Statične slike iz dizajna. Slike telefona stoje jedna pored druge, ostale idu preko cijele širine.
 function ekranSlike({ korisnik, ruta }) {
@@ -335,14 +795,15 @@ function ekranUIzradi({ korisnik, ruta }) {
   app.innerHTML = `${zaglavlje(korisnik, ruta)}<main>${porukaNaVrhu()}<h1>${ruta}</h1></main>`;
 }
 
-/* ===================== 6. Rute ===================== */
+/* ===================== 7. Rute ===================== */
 
 const RUTE = {
   'prijava':               { ekran: ekranPrijava },
   'obnova-lozinke':        { ekran: ekranSlike, slike: [['obnova-lozinke', 'Obnova lozinke']] },
   'pracenje-posiljke':     { ekran: ekranSlike, telefoni: true, slike: [['kupac-pracenje-posiljke', 'Praćenje pošiljke'], ['kupac-preuzimanje-posiljke', 'Preuzimanje pošiljke']] },
-  'moje-narudzbe':         { uloga: 'partner', ekran: ekranUIzradi },
-  'nova-narudzba':         { uloga: 'partner', ekran: ekranUIzradi },
+  'moje-narudzbe':         { uloga: 'partner', ekran: ekranMojeNarudzbe },
+  'nova-narudzba':         { uloga: 'partner', ekran: ekranNovaNarudzba },
+  'narudzba':              { uloga: 'partner', ekran: ekranDetalji },
   'zaposlenici':           { uloga: 'partner', ekran: ekranSlike, slike: [['partner-zaposlenici', 'Zaposlenici']] },
   'narudzbe':              { uloga: 'dispecer', ekran: ekranUIzradi },
   'problematicne-dostave': { uloga: 'dispecer', ekran: ekranSlike, slike: [['dispecer-problematicne-dostave', 'Problematične dostave']] },
