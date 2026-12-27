@@ -312,7 +312,7 @@ const nadjiAdresu = unos => ADRESE.find(a => uporedivo(a.naziv) === uporedivo(un
 const VRSTE = ['Lijekovi', 'Hrana', 'Rezervni dijelovi', 'Ostalo'];
 
 const BEGIC = 'Apoteka Begić', VRELO = 'Apoteka Vrelo', NISAN = 'Auto dijelovi Nišan', KIBLA = 'Restoran Kibla';
-const PARTNERI = [BEGIC, VRELO, NISAN, KIBLA];
+const PARTNERI = [BEGIC, VRELO, NISAN, KIBLA]; // mjesto u nizu je redni broj partnera u broju obračuna (01, 02…), zato novi idu na kraj
 const HARIS  = ['Haris', 'Alić', '+387 61 555 014'];
 const AMRA   = ['Amra', 'Suljić', '+387 61 555 022'];
 const EMINA  = ['Emina', 'Kurtović', '+387 62 555 031'];
@@ -1270,7 +1270,7 @@ function izvjestajBhdca({ s, u, narudzbe, korisnik }) {
   const incidenti = s.incidenti.filter(i => letovi.some(l => l.oznaka === i.let));
   return {
     naslov: 'Izvještaj o letovima i incidentima',
-    podaci: [['Za', 'BHDCA'], ['Period', periodIzvjestaja(u)], ['Izvještaj br.', `B-${u.do.slice(0, 7)}`], ['Generisao', korisnik.ime]],
+    podaci: [['Za', 'BHDCA'], ['Period', periodIzvjestaja(u)], ['Izvještaj br.', `B-${u.od.replaceAll('-', '')}-${u.do.replaceAll('-', '')}`], ['Generisao', korisnik.ime]],
     sadrzaj: `<div class="dokument">${tabela(
       [['Let', 12], ['Dron / operater', 23], ['Vrijeme', 25], ['Ruta / odredište', 25], ['Ishod', 15]],
       letovi.map(l => [`<b>${l.oznaka}</b>`, l.dron.join(' / '), `${datum(l.polijetanje)} ${sat(l.polijetanje)}–${sat(l.slijetanje)}`, `Baza – ${l.odrediste}`, l.ishod]))}
@@ -1285,7 +1285,7 @@ function izvjestajObracun({ u, narudzbe }) {
   const ukupno = narudzbe.reduce((zbir, n) => zbir + n.cijena, 0);
   return {
     naslov: 'Mjesečni obračun dostava',
-    podaci: [['Partner', u.partner], ['Period', MJESECI[u.mjesec]], ['Obračun br.', `O-${u.mjesec}`], ['Datum izrade', datum(SADA)]],
+    podaci: [['Partner', u.partner], ['Period', MJESECI[u.mjesec]], ['Obračun br.', `O-${u.mjesec}-${String(PARTNERI.indexOf(u.partner) + 1).padStart(2, '0')}`], ['Datum izrade', datum(SADA)]],
     sadrzaj: `<div class="dokument">${tabela(
       [['Narudžba', 20], ['Datum dostave', 30], ['Cijena dostave (KM)', 25, 'brojcano'], ['Iznos stavke (KM)', 25, 'brojcano']],
       narudzbe.map(n => [`<b>${n.broj}</b>`, datum(n.isporuceno), novac(n.cijena), novac(n.cijena)]),

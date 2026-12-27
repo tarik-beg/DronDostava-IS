@@ -20,7 +20,7 @@ Trinaest automatskih testova provjerava prototip `Prototip/index.html`. Testovi 
 
 ## Pokretanje
 
-Stvarni rezultati su iz pokretanja 27.12.2026. u 14:22: Windows 11, Microsoft Edge 159, Playwright 1.66.1. Testovi se ponavljaju ovako (potrebni su Node.js i Microsoft Edge):
+Stvarni rezultati su iz pokretanja 27.12.2026. u 14:47: Windows 11, Microsoft Edge 159, Playwright 1.66.1. Testovi se ponavljaju ovako (potrebni su Node.js i Microsoft Edge):
 
 ```
 cd Testovi
@@ -28,7 +28,7 @@ npm install
 npx playwright test
 ```
 
-TC-09 do TC-13 dodani su uz potvrdu o dostavi i pet vrsta izvještaja, a TC-01 do TC-08 pri tome nisu mijenjani. Svih trinaest testova prošlo je i pri prvom pokretanju.
+TC-09 do TC-13 dodani su uz potvrdu o dostavi i pet vrsta izvještaja, a TC-01 do TC-08 pri tome nisu mijenjani. Svih trinaest testova prošlo je i pri prvom pokretanju. TC-10 i TC-13 su zatim dopunjeni provjerom novih brojeva dokumenata.
 
 Kod prvih osam testova su pregledom screenshotova i dodatnim probama nađene tri greške koje ti testovi ne hvataju:
 
@@ -185,16 +185,17 @@ Screenshot: [TC-09.png](../Testovi/screenshotovi/TC-09.png)
 
 ## TC-10 Mjesečni obračun za Apoteku Begić
 
-**Početno stanje:** Apoteka Begić u novembru 2026. ima 8 isporučenih narudžbi, a u oktobru nijednu. Cijena dostave je 7,50 KM.
+**Početno stanje:** U novembru 2026. Apoteka Begić ima 8 isporučenih narudžbi, a Restoran Kibla 3. U oktobru Apoteka Begić nema nijednu. Cijena dostave je 7,50 KM.
 
 **Koraci:**
 1. Prijaviti se kao `emir.hadzic` i izabrati „Mjesečni obračun po partneru“.
 2. Izabrati oktobar 2026. i Apoteku Begić, pa kliknuti „Prikaži izvještaj“.
-3. Izabrati novembar 2026. i ponovo kliknuti „Prikaži izvještaj“.
+3. Izabrati novembar 2026. i Restoran Kibla, pa kliknuti „Prikaži izvještaj“.
+4. Vratiti se na izbor i isto ponoviti za Apoteku Begić.
 
-**Očekivani rezultat:** Za oktobar nema podataka. Za novembar je 8 dostava, 60,00 KM.
+**Očekivani rezultat:** Za oktobar nema podataka. Obračun za novembar za Restoran Kibla ima broj O-2026-11-04, 3 dostave i 22,50 KM. Za Apoteku Begić ima broj O-2026-11-01, 8 dostava i 60,00 KM.
 
-**Stvarni rezultat:** Za oktobar je prikazano „Za izabrani period nema podataka.“ i izvještaj se nije otvorio. Obračun O-2026-11 za novembar ima 8 stavki po 7,50 KM: N-2104, N-2215, N-2326, N-2537, N-2860, N-2973, N-3353 i N-3625. Zadnji red je: UKUPNO, Broj dostava: 8, 60,00 KM. **Prošao.**
+**Stvarni rezultat:** Za oktobar je prikazano „Za izabrani period nema podataka.“ i izvještaj se nije otvorio. Obračun za Restoran Kibla ima broj O-2026-11-04, a zadnji red je: UKUPNO, Broj dostava: 3, 22,50 KM. Obračun za Apoteku Begić ima broj O-2026-11-01 i 8 stavki po 7,50 KM: N-2104, N-2215, N-2326, N-2537, N-2860, N-2973, N-3353 i N-3625. Zadnji red je: UKUPNO, Broj dostava: 8, 60,00 KM. **Prošao.**
 
 Screenshot: [TC-10.png](../Testovi/screenshotovi/TC-10.png)
 
@@ -243,8 +244,8 @@ Screenshot: [TC-12.png](../Testovi/screenshotovi/TC-12.png)
 2. Ostaviti „Prošli mjesec“ i kliknuti „Prikaži izvještaj“.
 3. Na stranici potražiti imena, telefone i adrese svih kupaca iz podataka.
 
-**Očekivani rezultat:** 11 letova i 2 incidenta (kvar i pritužba). Nigdje nema imena, telefona ni kućnog broja kupca.
+**Očekivani rezultat:** Izvještaj ima broj B-20261101-20261130, 11 letova i 2 incidenta (kvar i pritužba). Nigdje nema imena, telefona ni kućnog broja kupca.
 
-**Stvarni rezultat:** Izvještaj B-2026-11 ima 11 letova: L-2104, L-2150, L-2215, L-2326, L-2537, L-2600, L-2860, L-2973, L-3200, L-3353 i L-3625. Incidenti su I-01 (kvar, let L-2600, prijavljen: da) i I-02 (pritužba, let L-2973, prijavljen: ne). Od 21 provjerenog podatka o kupcima nijedan se ne pojavljuje na stranici, a odredišta su bez broja, npr. „Baza – Grbavička“. **Prošao.**
+**Stvarni rezultat:** Izvještaj B-20261101-20261130 ima 11 letova: L-2104, L-2150, L-2215, L-2326, L-2537, L-2600, L-2860, L-2973, L-3200, L-3353 i L-3625. Incidenti su I-01 (kvar, let L-2600, prijavljen: da) i I-02 (pritužba, let L-2973, prijavljen: ne). Od 21 provjerenog podatka o kupcima nijedan se ne pojavljuje na stranici, a odredišta su bez broja, npr. „Baza – Grbavička“. **Prošao.**
 
 Screenshot: [TC-13.png](../Testovi/screenshotovi/TC-13.png)

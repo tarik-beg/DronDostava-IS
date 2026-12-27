@@ -247,9 +247,18 @@ test('TC-10 Mjesečni obračun za Apoteku Begić', async ({ page }) => {
   expect(page.url()).toBe(PROTOTIP + '#/izvjestaji');
   zapis('oktobar', await page.getByRole('alert').innerText());
 
-  await prikaziIzvjestaj(page, 'Mjesečni obračun po partneru', { 'Mjesec': 'novembar 2026.' });
+  // Isti mjesec, drugi partner: broj obračuna mora biti drugačiji
+  await prikaziIzvjestaj(page, 'Mjesečni obračun po partneru', { 'Mjesec': 'novembar 2026.', 'Partner': 'Restoran Kibla' });
   await expect(page.getByRole('heading', { name: 'Mjesečni obračun dostava' })).toBeVisible();
-  await provjeriPokazatelje(page, { 'Partner': 'Apoteka Begić', 'Period': 'novembar 2026.', 'Obračun br.': 'O-2026-11', 'Datum izrade': '22.12.2026.' });
+  await provjeriPokazatelje(page, { 'Partner': 'Restoran Kibla', 'Obračun br.': 'O-2026-11-04' });
+  await expect(redovi(page)).toHaveCount(3);
+  expect(await celije(page.locator('tfoot tr'))).toEqual([['UKUPNO', 'Broj dostava: 3', '', '22,50 KM']]);
+  zapis('zadnji red', (await celije(page.locator('tfoot tr')))[0].filter(Boolean).join(', '));
+
+  await page.getByRole('main').getByRole('link', { name: 'Izvještaji i obračun' }).click();
+  await prikaziIzvjestaj(page, 'Mjesečni obračun po partneru', { 'Mjesec': 'novembar 2026.', 'Partner': 'Apoteka Begić' });
+  await expect(page.getByRole('heading', { name: 'Mjesečni obračun dostava' })).toBeVisible();
+  await provjeriPokazatelje(page, { 'Partner': 'Apoteka Begić', 'Period': 'novembar 2026.', 'Obračun br.': 'O-2026-11-01', 'Datum izrade': '22.12.2026.' });
   await expect(redovi(page)).toHaveCount(8);
   expect(await celije(page.locator('tfoot tr'))).toEqual([['UKUPNO', 'Broj dostava: 8', '', '60,00 KM']]);
   zapis('stavke', (await celije(redovi(page))).map(r => r.join(' ')).join(', '));
@@ -291,7 +300,7 @@ test('TC-13 Letovi i incidenti za BHDCA, prošli mjesec', async ({ page }) => {
   await prijava(page, 'emir.hadzic');
   await prikaziIzvjestaj(page, 'Letovi i incidenti za BHDCA');
   await expect(page.getByRole('heading', { name: 'Izvještaj o letovima i incidentima' })).toBeVisible();
-  await provjeriPokazatelje(page, { 'Za': 'BHDCA', 'Period': '01.11.2026.–30.11.2026.', 'Izvještaj br.': 'B-2026-11', 'Generisao': 'Emir Hadžić' });
+  await provjeriPokazatelje(page, { 'Za': 'BHDCA', 'Period': '01.11.2026.–30.11.2026.', 'Izvještaj br.': 'B-20261101-20261130', 'Generisao': 'Emir Hadžić' });
 
   const letovi = await celije(redovi(page.getByRole('table').filter({ hasText: 'Ruta / odredište' })));
   expect(letovi).toHaveLength(11);
