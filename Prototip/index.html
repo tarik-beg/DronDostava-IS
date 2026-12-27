@@ -201,18 +201,28 @@ table.lista { width: 100%; border-collapse: collapse; }
 .izvjestaj .izbor + .izbor { margin-top: 8px; }
 .izvjestaj .izbor .sivo { display: block; font-weight: 400; }
 .izvjestaj .vrsta { min-height: 63px; line-height: 21px; }
-.izvjestaj .mreza, .izvjestaj .mreza + .polje { margin-top: 17px; }
-.izvjestaj .polje + h2 { margin-top: 17px; }
+.izvjestaj .polja { display: grid; gap: 17px; margin-bottom: 17px; }
+.izvjestaj .polja .mreza { margin-top: 17px; }
 .izvjestaj .formati { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 0; }
 .izvjestaj .formati .izbor { min-height: 49px; margin: 0; }
 .izvjestaj .glavna { height: 52px; margin: 16px 0; }
 .izvjestaj .glavna ~ .sivo { font-size: 15.5px; }
-.pokazatelji { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin: 20px 0; }
-.pokazatelji .kartica { padding: 14px 18px; }
-.pokazatelji dt { color: var(--sivi); font-size: 14.5px; }
-.pokazatelji dd { margin: 0; font: 700 32px/1.25 var(--naslov); }
-.pokazatelji small { font-size: 21px; font-weight: 600; }
-.izvor { margin-top: 6px; }
+.kartice { display: flex; flex-wrap: wrap; gap: 12px; margin: 14px 0 0; }
+.kartice .kartica { padding: 9px 15px; }
+.kartice dt, .pokazatelji dt { color: var(--sivi); font-size: 14.5px; }
+.kartice dd { margin: 0; font-size: 16.5px; font-weight: 600; }
+.podnaslov-izvjestaja { margin-top: 24px; }
+.pokazatelji { display: grid; grid-template-columns: repeat(var(--broj), minmax(0, auto)); gap: 14px; margin: 16px 0 20px; }
+.pokazatelji .kartica { padding: 14px 16px; }
+.pokazatelji dd { margin: 0; font: 700 32px/1.25 var(--naslov); white-space: nowrap; }
+.pokazatelji small { font-size: 20px; font-weight: 600; }
+.dokument { margin-top: 20px; }
+.tabela + .tabela { margin-top: 20px; }
+.lista .brojcano { text-align: right; }
+.lista tfoot td { border-top: 1.5px solid var(--obrub); background: var(--izabrano); font-weight: 700; }
+.definicije { margin-top: 16px; }
+.definicije + .izvor { margin-top: 10px; }
+.izvor { margin-top: 16px; }
 
 /* Statični ekrani */
 .staticno { padding: 14px 28px; }
@@ -252,6 +262,7 @@ const DANAS = SADA.slice(0, 10);
 
 const esc = t => String(t ?? '').replace(/[&<>"']/g, z => `&#${z.charCodeAt(0)};`);
 const broj = n => String(Math.round(n * 1000) / 1000).replace('.', ',');
+const novac = km => km.toFixed(2).replace('.', ',');                        // 7,50
 const datum = iso => iso.slice(0, 10).split('-').reverse().join('.') + '.'; // 22.12.2026.
 const danMjesec = iso => datum(iso).slice(0, 6);                            // 22.12.
 const sat = iso => iso.slice(11, 16);                                       // 14:05
@@ -307,6 +318,8 @@ const AMRA   = ['Amra', 'Suljić', '+387 61 555 022'];
 const EMINA  = ['Emina', 'Kurtović', '+387 62 555 031'];
 const JASMIN = ['Jasmin', 'Pašić', '+387 63 555 047'];
 
+const CIJENA_DOSTAVE = 7.5; // KM, čuva se uz svaku narudžbu
+
 // broj, partner, primljena, status, adresa isporuke, vrsta, težina, ostalo
 const POCETNE_NARUDZBE = [
   // 22.12. i 21.12.2026: s ekrana partnera i dispečera
@@ -317,37 +330,45 @@ const POCETNE_NARUDZBE = [
   ['N-4812', BEGIC, '2026-12-22T13:38', 'u letu',      'Kolodvorska 5',       'Lijekovi',          1.1, { primalac: AMRA, paket: [25, 18, 12], dron: 'SD-09', predvidjeno: '2026-12-22T14:15' }],
   ['N-4810', BEGIC, '2026-12-22T13:30', 'odbijena',    'Logavina 21',         'Lijekovi',          3.1, { primalac: EMINA, paket: [38, 28, 20] }],
   ['N-4806', KIBLA, '2026-12-22T13:22', 'isporučena',  'Vrazova 9',           'Hrana',             1.6, { dron: 'SD-05', predvidjeno: '2026-12-22T13:40', isporuceno: '2026-12-22T13:37' }],
-  ['N-4774', BEGIC, '2026-12-21T17:12', 'isporučena',  'Grbavička 14',        'Lijekovi',          0.4, { primalac: HARIS, paket: [15, 10, 8], predvidjeno: '2026-12-21T17:45', isporuceno: '2026-12-21T17:41' }],
+  ['N-4774', BEGIC, '2026-12-21T17:12', 'isporučena',  'Grbavička 14',        'Lijekovi',          0.4, { primalac: HARIS, paket: [15, 10, 8], dron: 'SD-07', predvidjeno: '2026-12-21T17:45', isporuceno: '2026-12-21T17:41' }],
   ['N-4752', BEGIC, '2026-12-21T11:05', 'otkazana',    'Alipašina 40',        'Lijekovi',          0.6, { primalac: JASMIN, paket: [20, 12, 10] }],
   // Novembar 2026, Apoteka Begić: 8 isporučenih (7 u roku, 1 kasni), 1 odbijena, 1 otkazana
-  ['N-3625', BEGIC, '2026-11-30T19:20', 'isporučena',  'Grbavička 14',        'Lijekovi',          0.6, { primalac: HARIS, paket: [20, 15, 10], predvidjeno: '2026-11-30T19:41', isporuceno: '2026-11-30T19:38' }],
-  ['N-3353', BEGIC, '2026-11-25T17:45', 'isporučena',  'Alipašina 40',        'Lijekovi',          2.1, { primalac: JASMIN, paket: [35, 25, 20], predvidjeno: '2026-11-25T18:05', isporuceno: '2026-11-25T18:01' }],
+  ['N-3625', BEGIC, '2026-11-30T19:20', 'isporučena',  'Grbavička 14',        'Lijekovi',          0.6, { primalac: HARIS, paket: [20, 15, 10], dron: 'SD-02', predvidjeno: '2026-11-30T19:41', isporuceno: '2026-11-30T19:38' }],
+  ['N-3353', BEGIC, '2026-11-25T17:45', 'isporučena',  'Alipašina 40',        'Lijekovi',          2.1, { primalac: JASMIN, paket: [35, 25, 20], dron: 'SD-07', predvidjeno: '2026-11-25T18:05', isporuceno: '2026-11-25T18:01' }],
   ['N-3079', BEGIC, '2026-11-20T12:10', 'otkazana',    'Logavina 21',         'Lijekovi',          0.8, { primalac: EMINA, paket: [20, 15, 10] }],
-  ['N-2973', BEGIC, '2026-11-18T15:30', 'isporučena',  'Kolodvorska 5',       'Lijekovi',          1.5, { primalac: AMRA, paket: [30, 20, 15], predvidjeno: '2026-11-18T15:49', isporuceno: '2026-11-18T16:07' }], // kasni
-  ['N-2860', BEGIC, '2026-11-16T08:55', 'isporučena',  'Grbavička 14',        'Lijekovi',          0.4, { primalac: HARIS, paket: [15, 10, 8], predvidjeno: '2026-11-16T09:16', isporuceno: '2026-11-16T09:12' }],
+  ['N-2973', BEGIC, '2026-11-18T15:30', 'isporučena',  'Kolodvorska 5',       'Lijekovi',          1.5, { primalac: AMRA, paket: [30, 20, 15], dron: 'SD-11', predvidjeno: '2026-11-18T15:49', isporuceno: '2026-11-18T16:07' }], // kasni
+  ['N-2860', BEGIC, '2026-11-16T08:55', 'isporučena',  'Grbavička 14',        'Lijekovi',          0.4, { primalac: HARIS, paket: [15, 10, 8], dron: 'SD-02', predvidjeno: '2026-11-16T09:16', isporuceno: '2026-11-16T09:12' }],
   ['N-2648', BEGIC, '2026-11-12T13:18', 'odbijena',    'Kurta Schorka 36',    'Lijekovi',          0.7, { primalac: AMRA, paket: [20, 15, 10] }],
-  ['N-2537', BEGIC, '2026-11-10T10:22', 'isporučena',  'Logavina 21',         'Lijekovi',          0.7, { primalac: EMINA, paket: [20, 15, 10], predvidjeno: '2026-11-10T10:43', isporuceno: '2026-11-10T10:40' }],
-  ['N-2326', BEGIC, '2026-11-06T16:05', 'isporučena',  'Alipašina 40',        'Lijekovi',          0.9, { primalac: JASMIN, paket: [25, 15, 10], predvidjeno: '2026-11-06T16:25', isporuceno: '2026-11-06T16:25' }], // tačno na vrijeme
-  ['N-2215', BEGIC, '2026-11-04T11:40', 'isporučena',  'Kolodvorska 5',       'Lijekovi',          1.2, { primalac: AMRA, paket: [25, 20, 12], predvidjeno: '2026-11-04T12:00', isporuceno: '2026-11-04T11:58' }],
-  ['N-2104', BEGIC, '2026-11-02T09:14', 'isporučena',  'Grbavička 14',        'Lijekovi',          0.5, { primalac: HARIS, paket: [18, 12, 8], predvidjeno: '2026-11-02T09:35', isporuceno: '2026-11-02T09:31' }],
-  // Novembar 2026, Restoran Kibla
-  ['N-3522', KIBLA, '2026-11-28T19:05', 'isporučena',  'Koševo 11',           'Hrana',             1.8, { predvidjeno: '2026-11-28T19:25', isporuceno: '2026-11-28T19:22' }],
-  ['N-3140', KIBLA, '2026-11-21T13:35', 'otkazana',    'Vrazova 9',           'Hrana',             1.1],
-  ['N-2705', KIBLA, '2026-11-13T18:40', 'isporučena',  'Vrazova 9',           'Hrana',             2.0, { predvidjeno: '2026-11-13T18:58', isporuceno: '2026-11-13T19:11' }],
-  ['N-2270', KIBLA, '2026-11-05T12:15', 'isporučena',  'Koševo 11',           'Hrana',             1.4, { predvidjeno: '2026-11-05T12:36', isporuceno: '2026-11-05T12:30' }],
+  ['N-2537', BEGIC, '2026-11-10T10:22', 'isporučena',  'Logavina 21',         'Lijekovi',          0.7, { primalac: EMINA, paket: [20, 15, 10], dron: 'SD-07', predvidjeno: '2026-11-10T10:43', isporuceno: '2026-11-10T10:40' }],
+  ['N-2326', BEGIC, '2026-11-06T16:05', 'isporučena',  'Alipašina 40',        'Lijekovi',          0.9, { primalac: JASMIN, paket: [25, 15, 10], dron: 'SD-11', predvidjeno: '2026-11-06T16:25', isporuceno: '2026-11-06T16:25' }], // tačno na vrijeme
+  ['N-2215', BEGIC, '2026-11-04T11:40', 'isporučena',  'Kolodvorska 5',       'Lijekovi',          1.2, { primalac: AMRA, paket: [25, 20, 12], dron: 'SD-02', predvidjeno: '2026-11-04T12:00', isporuceno: '2026-11-04T11:58' }],
+  ['N-2104', BEGIC, '2026-11-02T09:14', 'isporučena',  'Grbavička 14',        'Lijekovi',          0.5, { primalac: HARIS, paket: [18, 12, 8], dron: 'SD-07', predvidjeno: '2026-11-02T09:35', isporuceno: '2026-11-02T09:31' }],
+  // Novembar 2026, Restoran Kibla: 3 isporučene (1 kasni), 1 odbijena
+  ['N-3500', KIBLA, '2026-11-28T18:40', 'odbijena',    'Vrazova 9',           'Hrana',             3.2],
+  ['N-3200', KIBLA, '2026-11-22T19:10', 'isporučena',  'Vrbanja 1',           'Hrana',             0.9, { dron: 'SD-07', predvidjeno: '2026-11-22T19:30', isporuceno: '2026-11-22T19:24' }],
+  ['N-2600', KIBLA, '2026-11-11T13:05', 'isporučena',  'Koševo 11',           'Hrana',             1.4, { dron: 'SD-11', predvidjeno: '2026-11-11T13:20', isporuceno: '2026-11-11T13:31' }], // kasni
+  ['N-2150', KIBLA, '2026-11-03T12:30', 'isporučena',  'Vrazova 9',           'Hrana',             1.1, { dron: 'SD-02', predvidjeno: '2026-11-03T12:50', isporuceno: '2026-11-03T12:46' }],
 ];
 
-// oznaka, ispravan, baterija %, ciklusi, servis važi do, zauzet, operater (potreban samo dronovima koji se mogu ponuditi)
+// Vrsta incidenta može biti samo jedna od ove četiri
+const VRSTA_INCIDENTA = { kvar: 'kvar', slijetanje: 'prisilno slijetanje', ostecenje: 'oštećenje', prituzba: 'pritužba' };
+
+const POCETNI_INCIDENTI = [
+  { oznaka: 'I-01', let: 'L-2600', vrijeme: '2026-11-11T13:18', vrsta: VRSTA_INCIDENTA.kvar, opis: 'Dron vibrira nakon polijetanja', posljedica: 'Kašnjenje 11 minuta, paket neoštećen', prijavljen: true },
+  { oznaka: 'I-02', let: 'L-2973', vrijeme: '2026-11-18T16:10', vrsta: VRSTA_INCIDENTA.prituzba, opis: 'Kupac se žalio na kašnjenje dostave', posljedica: 'Kašnjenje 18 minuta, paket neoštećen', prijavljen: false },
+];
+
+// oznaka, ispravan, baterija %, ciklusi, servis važi do, zauzet, operater (potreban dronovima koji lete ili se mogu ponuditi)
 const POCETNI_DRONOVI = [
   ['SD-01', true,  19, 154, '2027-02-02', false],
   ['SD-02', true,  72, 121, '2027-02-20', false, 'Sanin Bašić'],
-  ['SD-03', true,  64, 133, '2027-03-08', true],
+  ['SD-03', true,  64, 133, '2027-03-08', true, 'Adnan Delić'],
   ['SD-04', false, 55, 240, '2027-01-30', false],
-  ['SD-05', true,  47, 176, '2027-01-15', true],
+  ['SD-05', true,  47, 176, '2027-01-15', true, 'Sanin Bašić'],
   ['SD-06', true,  28, 198, '2026-12-26', false, 'Sanin Bašić'],
   ['SD-07', true,  86,  98, '2027-02-14', false, 'Adnan Delić'],
   ['SD-08', true,  91, 212, '2026-12-18', false],
-  ['SD-09', true,  58, 167, '2027-01-27', true],
+  ['SD-09', true,  58, 167, '2027-01-27', true, 'Maja Kolar'],
   ['SD-10', true,  22, 300, '2027-03-11', false],
   ['SD-11', true,  64,  88, '2027-03-19', false, 'Maja Kolar'],
   ['SD-12', true,  77, 142, '2027-02-05', true],
@@ -361,14 +382,15 @@ function pocetnaNarudzba([broj, partner, primljena, status, adresa, vrsta, tezin
     broj, partner, primljena, status, adresa: punaAdresa(adresa), vrsta, tezina, duzina, sirina, visina, ime, prezime, telefon,
     email: '', preuzimanje: begic ? KORISNICI['selma.begic'].adresa : null, unio: begic ? 'Selma Begić' : null,
     datum: primljena.slice(0, 10), vrijeme: 'Što prije', napomena: '',
-    hitna: Boolean(o.hitna), dron: o.dron ?? null, predvidjeno: o.predvidjeno ?? null, isporuceno: o.isporuceno ?? null,
+    hitna: Boolean(o.hitna), dron: o.dron ?? null, predvidjeno: o.predvidjeno ?? null, isporuceno: o.isporuceno ?? null, cijena: CIJENA_DOSTAVE,
   };
   if (status === 'odbijena') n.razlozi = prekrsenaPravila(n);
+  if (status === 'isporučena') Object.assign(n, { potvrdioKupac: true, potvrdioOperater: true });
   return n;
 }
 
 function pocetnoStanje() {
-  return { korisnik: null, sljedeciBroj: 4822, narudzbe: POCETNE_NARUDZBE.map(pocetnaNarudzba), dronovi: POCETNI_DRONOVI };
+  return { verzija: VERZIJA, korisnik: null, sljedeciBroj: 4822, narudzbe: POCETNE_NARUDZBE.map(pocetnaNarudzba), dronovi: POCETNI_DRONOVI, incidenti: POCETNI_INCIDENTI };
 }
 
 /* ===================== 3. Pravila ===================== */
@@ -483,7 +505,7 @@ function spremiNarudzbu(u, korisnik) {
       ime: u.ime, prezime: u.prezime, telefon: u.telefon, email: u.email, preuzimanje: u.preuzimanje, adresa: u.adresa, vrsta: u.vrsta,
       tezina: citajBroj(u.tezina), duzina: citajBroj(u.duzina), sirina: citajBroj(u.sirina), visina: citajBroj(u.visina),
       datum: citajDatum(u.datum), vrijeme: u.vrijeme, hitna: Boolean(u.hitna), napomena: u.napomena,
-      dron: null, predvidjeno: null, isporuceno: null,
+      dron: null, predvidjeno: null, isporuceno: null, cijena: CIJENA_DOSTAVE,
     };
     n.razlozi = prekrsenaPravila(n);
     n.status = n.razlozi.length ? 'odbijena' : 'nova';
@@ -495,12 +517,10 @@ function spremiNarudzbu(u, korisnik) {
 const udaljenost = n => nadjiAdresu(n.adresa).km;
 const potrebnaBaterija = km => Math.round(10 + 5.7 * km);
 
+const dodajMinute = (iso, minuta) => new Date(Date.parse(iso + 'Z') + minuta * 60000).toISOString().slice(0, 16);
+
 // Vrijeme dolaska: sada + 5 minuta pripreme + 2,6 minuta po kilometru
-function dolazak(km) {
-  const d = new Date(SADA + 'Z');
-  d.setUTCMinutes(d.getUTCMinutes() + Math.round(5 + 2.6 * km));
-  return d.toISOString().slice(0, 16);
-}
+const dolazak = km => dodajMinute(SADA, Math.round(5 + 2.6 * km));
 
 // Dolazak se procjenjuje samo za „Što prije“ današnjeg dana. U svim drugim slučajevima važi zakazani termin.
 const odmah = n => n.datum === DANAS && n.vrijeme === 'Što prije';
@@ -536,28 +556,53 @@ function dodijeliDron(broj, oznaka) {
 // Kad je predviđen samo datum, u roku je svaka isporuka tog dana
 const uRoku = n => n.isporuceno.slice(0, n.predvidjeno.length) <= n.predvidjeno;
 
-// Dostave jednog partnera u periodu, po datumu prijema. Oba granična dana su uključena.
-function izracunajIzvjestaj(partner, od, kraj) {
-  const narudzbe = ucitaj().narudzbe
-    .filter(n => n.partner === partner && n.primljena.slice(0, 10) >= od && n.primljena.slice(0, 10) <= kraj)
-    .sort((a, b) => a.primljena.localeCompare(b.primljena));
-  const sa = status => narudzbe.filter(n => n.status === status);
-  const isporuceno = sa('isporučena').length, naVrijeme = sa('isporučena').filter(uRoku).length;
+// Let se računa iz isporučene narudžbe: polijetanje je 5 minuta nakon prijema, a povratak traje koliko i odlazak
+function letNarudzbe(n) {
+  const polijetanje = dodajMinute(n.primljena, 5);
+  const odlazak = (Date.parse(n.isporuceno + 'Z') - Date.parse(polijetanje + 'Z')) / 60000;
+  return { oznaka: n.broj.replace('N-', 'L-'), polijetanje, slijetanje: dodajMinute(n.isporuceno, odlazak), trajanje: 2 * odlazak, ishod: 'uspješan' };
+}
+
+const isporucena = n => n.status === 'isporučena';
+
+// Narudžbe koje ulaze u izvještaj. Period se odnosi na datum prijema, a mjesec obračuna na datum dostave. Oba granična dana su uključena.
+function narudzbeIzvjestaja(s, u) {
+  const uPeriodu = n => n.primljena.slice(0, 10) >= u.od && n.primljena.slice(0, 10) <= u.do;
+  const ulazi = {
+    period:  uPeriodu,
+    partner: n => uPeriodu(n) && n.partner === u.partner,
+    dron:    n => uPeriodu(n) && isporucena(n) && n.dron === u.dron,
+    bhdca:   n => uPeriodu(n) && isporucena(n),
+    obracun: n => isporucena(n) && n.partner === u.partner && n.isporuceno.slice(0, 7) === u.mjesec,
+  }[u.vrsta];
+  return s.narudzbe.filter(ulazi).sort((a, b) => a.primljena.localeCompare(b.primljena));
+}
+
+// Zbirni pokazatelji za skup narudžbi. Incident pripada narudžbi čiji je to let.
+function pokazateljiNarudzbi(narudzbe, incidenti) {
+  const isporucene = narudzbe.filter(isporucena), letovi = isporucene.map(letNarudzbe);
   return {
-    narudzbe, ukupno: narudzbe.length, isporuceno, uRoku: naVrijeme,
-    procenat: isporuceno ? Math.round(naVrijeme / isporuceno * 1000) / 10 : null,
-    odbijeno: sa('odbijena').length, otkazano: sa('otkazana').length,
+    ukupno: narudzbe.length,
+    isporuceno: isporucene.length,
+    uRoku: isporucene.filter(uRoku).length,
+    odbijeno: narudzbe.filter(n => n.status === 'odbijena').length,
+    otkazano: narudzbe.filter(n => n.status === 'otkazana').length,
+    incidenti: incidenti.filter(i => letovi.some(l => l.oznaka === i.let)).length,
+    minutaULetu: letovi.reduce((zbir, l) => zbir + l.trajanje, 0),
   };
 }
+
+const procenat = (dio, cjelina) => cjelina ? `${broj(Math.round(dio / cjelina * 1000) / 10)} %` : '—';
 
 /* ===================== 4. Stanje u localStorage ===================== */
 
 const KLJUC = 'skydrop';
+const VERZIJA = 2; // povećati kad se promijeni oblik podataka: stanje stare verzije se odbacuje
 
 function ucitaj() {
   try {
     const s = JSON.parse(localStorage.getItem(KLJUC));
-    if (s?.narudzbe && s?.dronovi) return s;
+    if (s?.verzija === VERZIJA) return s;
   } catch { /* oštećen zapis: vraćaju se početni podaci */ }
   return pocetnoStanje();
 }
@@ -613,6 +658,20 @@ const statusSRazlogom = n => oznakaStatusa(n.status) + (n.razlozi ?? []).map(r =
 const unosSForme = forma => Object.fromEntries([...new FormData(forma)].map(([k, v]) => [k, v.trim()]));
 
 const listaPodataka = parovi => `<dl class="podaci">${parovi.map(([naziv, vrijednost]) => `<div><dt>${naziv}</dt><dd>${vrijednost}</dd></div>`).join('')}</dl>`;
+
+const dronOperater = (s, n) => [n.dron, s.dronovi.find(d => d.oznaka === n.dron)?.operater];
+const kartice = parovi => `<dl class="kartice">${parovi.map(([naziv, vrijednost]) => `<div class="kartica"><dt>${naziv}</dt><dd>${vrijednost}</dd></div>`).join('')}</dl>`;
+
+// kolone = [naziv, širina u %, klasa]. Redovi i zbirni red su nizovi ćelija.
+function tabela(kolone, redovi, zbirni, prazno = '') {
+  const red = celije => `<tr>${celije.map((celija, i) => `<td class="${kolone[i][2] ?? ''}">${celija}</td>`).join('')}</tr>`;
+  return `<div class="kartica tabela"><table class="lista">
+    <colgroup>${kolone.map(([, sirina]) => `<col style="width:${sirina}%">`).join('')}</colgroup>
+    <thead><tr>${kolone.map(([naziv, , klasa]) => `<th class="${klasa ?? ''}">${naziv}</th>`).join('')}</tr></thead>
+    <tbody>${redovi.map(red).join('') || `<tr><td colspan="${kolone.length}" class="prazno">${prazno}</td></tr>`}</tbody>
+    ${zbirni ? `<tfoot>${red(zbirni)}</tfoot>` : ''}
+  </table></div>`;
+}
 
 // Lista pravila s kvačicom, iksom ili crtom (podatak još nije unesen)
 const listaPravila = pravila => `<ul class="pravila">${pravila.map(p => `
@@ -751,10 +810,14 @@ function ekranPrijava() {
 const POCETNI_FILTER = { od: '01.12.2026.', do: '22.12.2026.', status: '', trazi: '' };
 let filter = POCETNI_FILTER;
 
-const RADNJE = { 'u letu': 'Prati', 'odbijena': 'Razlog', 'isporučena': 'Potvrda' }; // za ostale statuse: Detalji
+// Link u zadnjoj koloni zavisi od statusa. Praćenje nije dio prototipa.
+function radnjaNarudzbe(n) {
+  if (n.status === 'u letu') return '<button class="link" data-bez-funkcije>Prati</button>';
+  if (n.status === 'isporučena') return `<a href="#/potvrda/${n.broj}">Potvrda</a>`;
+  return `<a href="#/narudzba/${n.broj}">${n.status === 'odbijena' ? 'Razlog' : 'Detalji'}</a>`;
+}
 
 function redNarudzbe(n) {
-  const radnja = RADNJE[n.status] ?? 'Detalji';
   const vrijeme = n.isporuceno ? termin(n.isporuceno) : !n.predvidjeno ? '—' : odmah(n) ? `oko ${sat(n.predvidjeno)}` : termin(n.predvidjeno);
   return `<tr data-broj="${n.broj}">
     <td><b>${n.broj}</b>${n.hitna ? '<span class="sivo">hitna</span>' : ''}</td>
@@ -763,7 +826,7 @@ function redNarudzbe(n) {
     <td>${posiljka(n)}</td>
     <td>${statusSRazlogom(n)}</td>
     <td>${vrijeme}</td>
-    <td>${radnja === 'Prati' || radnja === 'Potvrda' ? `<button class="link" data-bez-funkcije>${radnja}</button>` : `<a href="#/narudzba/${n.broj}">${radnja}</a>`}</td>
+    <td>${radnjaNarudzbe(n)}</td>
   </tr>`;
 }
 
@@ -905,7 +968,7 @@ function ekranDetalji({ s, korisnik, parametar }) {
   ];
   app.innerHTML = `${zaglavlje(korisnik, 'moje-narudzbe')}<main>
     <p class="putanja"><a href="#/moje-narudzbe">Moje narudžbe</a><span>/</span><span>${n.broj}</span></p>
-    <div class="red naslov"><h1>Narudžba ${n.broj}</h1>${oznakaStatusa(n.status)}</div>
+    <div class="red naslov"><h1>Narudžba ${n.broj}</h1>${oznakaStatusa(n.status)}${isporucena(n) ? radnjaNarudzbe(n) : ''}</div>
     ${n.status !== 'odbijena' ? '' : `<div class="baner b-greska">${ikona('upozorenje')}
       <div>${razlozi.map(r => `<b>${r.razlog}</b>`).join('')}<span>${savjet}</span></div>
       <div class="dugmad"><a class="dugme glavna" href="#/nova-narudzba/${n.broj}">Ispravi i pošalji ponovo</a><a class="dugme sporedna" href="#/moje-narudzbe">Nazad na narudžbe</a></div>
@@ -914,6 +977,25 @@ function ekranDetalji({ s, korisnik, parametar }) {
       <section class="kartica"><h2>Rezultat provjere</h2>${listaPravila(pravila)}</section>
       <section class="kartica"><h2>Podaci narudžbe</h2>${listaPodataka(podaci.map(([a, b]) => [a, esc(b)]))}</section>
     </div>
+  </main>`;
+}
+
+function ekranPotvrda({ s, korisnik, parametar }) {
+  const n = s.narudzbe.find(x => x.broj === parametar && x.partner === korisnik.firma && isporucena(x));
+  if (!n) return preusmjeri('moje-narudzbe', 'Nemate pristup toj stranici.');
+  const daNe = x => x ? 'da' : 'ne';
+  app.innerHTML = `${zaglavlje(korisnik, 'moje-narudzbe')}<main>
+    <p class="putanja"><a href="#/moje-narudzbe">Moje narudžbe</a><span>/</span><a href="#/narudzba/${n.broj}">${n.broj}</a><span>/</span><span>Potvrda</span></p>
+    <h1>Potvrda o izvršenoj dostavi</h1>
+    <div class="dokument">${tabela([['Polje', 42], ['Vrijednost', 58]], [
+      ['Broj potvrde / narudžbe', `${n.broj.replace('N-', 'P-')} / ${n.broj}`],
+      ['Partner / primalac', `${n.partner} / ${esc(n.ime)} ${esc(n.prezime)}`],
+      ['Adresa isporuke', punaAdresa(nazivAdrese(n))],
+      ['Vrijeme dostave', `${datum(n.isporuceno)} ${sat(n.isporuceno)}`],
+      ['Dron / operater', dronOperater(s, n).join(' / ')],
+      ['Potvrde', `Kupac: ${daNe(n.potvrdioKupac)} | Operater: ${daNe(n.potvrdioOperater)}`],
+      ['Napomena', esc(n.napomena) || '—'],
+    ])}</div>
   </main>`;
 }
 
@@ -1013,37 +1095,56 @@ function ekranNarudzbe({ korisnik, ruta }) {
 
 /* ---- Menadžer ---- */
 
-const VRSTE_IZVJESTAJA = [
-  ['Dostave po periodu', 'Svi partneri i svi dronovi'],
-  ['Dostave po dronu', 'Letovi i iskorištenost jednog drona'],
-  ['Dostave po partneru', 'Broj dostava i udio u roku za jednog partnera'], // jedini izvještaj koji radi
-  ['Letovi i incidenti za BHDCA', 'Dron, operater, vrijeme, odredište, ishod i opis incidenta'],
-  ['Mjesečni obračun po partneru', 'Broj dostava, ugovorena cijena i ukupan iznos'],
-];
+const VRSTE_IZVJESTAJA = {
+  period:  ['Dostave po periodu', 'Svi partneri i svi dronovi'],
+  dron:    ['Dostave po dronu', 'Letovi i iskorištenost jednog drona'],
+  partner: ['Dostave po partneru', 'Broj dostava i udio u roku za jednog partnera'],
+  bhdca:   ['Letovi i incidenti za BHDCA', 'Dron, operater, vrijeme, odredište, ishod i opis incidenta'],
+  obracun: ['Mjesečni obračun po partneru', 'Broj dostava, ugovorena cijena i ukupan iznos'],
+};
+// Šta se traži uz svaku vrstu. Isti podaci se upisuju u adresu izvještaja.
+const POLJA_IZBORA = { period: ['od', 'do'], dron: ['od', 'do', 'dron'], partner: ['od', 'do', 'partner'], bhdca: ['od', 'do'], obracun: ['mjesec', 'partner'] };
+const MJESECI = { '2026-10': 'oktobar 2026.', '2026-11': 'novembar 2026.' };
+const NEMA_PODATAKA = 'Za izabrani period nema podataka.';
+
 // Brzi izbor u odnosu na 22.12.2026. (utorak). „Drugi period“ ostavlja datume za ručni unos.
 const PERIODI = { 'Ova sedmica': ['21.12.2026.', '22.12.2026.'], 'Ovaj mjesec': ['01.12.2026.', '22.12.2026.'], 'Prošli mjesec': ['01.11.2026.', '30.11.2026.'], 'Drugi period': null };
-const POCETNI_IZBOR = { period: 'Prošli mjesec', od: '01.11.2026.', do: '30.11.2026.', partner: BEGIC };
+const POCETNI_IZBOR = { vrsta: 'partner', period: 'Prošli mjesec', od: '01.11.2026.', do: '30.11.2026.', mjesec: '2026-11', partner: BEGIC, dron: '' };
 let izbor = POCETNI_IZBOR;
 
-function ekranIzborIzvjestaja({ korisnik, ruta }) {
-  const opcija = (grupa, naziv, opis, radi) => `<label class="izbor ${opis ? 'vrsta' : ''}" ${radi ? '' : 'data-bez-funkcije'}>
-    <input type="radio" name="${grupa}" ${radi ? 'checked' : ''}><span>${naziv}${opis ? `<span class="sivo">${opis}</span>` : ''}</span></label>`;
+function greskeIzbora(u) {
+  if (u.vrsta === 'obracun') return Object.hasOwn(MJESECI, u.mjesec ?? '') ? {} : { mjesec: 'Izaberite mjesec.' };
+  const g = greskePerioda({ od: u.od ?? '', do: u.do ?? '' }, true);
+  if (u.vrsta === 'dron' && !u.dron) g.dron = 'Izaberite dron.';
+  return g;
+}
+
+// Izbor s obrasca ima datume DD.MM.GGGG., a računanje koristi GGGG-MM-DD
+const zaRacunanje = u => ({ ...u, od: u.od && citajDatum(u.od), do: u.do && citajDatum(u.do) });
+
+function ekranIzborIzvjestaja({ s, korisnik, ruta }) {
+  const vrsta = ([kljuc, [naziv, opis]]) => `<label class="izbor vrsta"><input type="radio" name="vrsta" value="${kljuc}" ${kljuc === izbor.vrsta ? 'checked' : ''}><span>${naziv}<span class="sivo">${opis}</span></span></label>`;
+  const format = (naziv, radi) => `<label class="izbor" ${radi ? '' : 'data-bez-funkcije'}><input type="radio" name="format" ${radi ? 'checked' : ''}><span>${naziv}</span></label>`;
   app.innerHTML = `${zaglavlje(korisnik, ruta)}<main>${porukaNaVrhu()}
     <h1>Izvještaji i obračun</h1>
     <form class="izvjestaj" novalidate>
       <section class="kartica" role="radiogroup" aria-labelledby="sta"><h2 id="sta">1. Šta želite pregledati?</h2>
-        ${VRSTE_IZVJESTAJA.map(([naziv, opis]) => opcija('izvjestaj', naziv, opis, naziv === 'Dostave po partneru')).join('')}</section>
+        ${Object.entries(VRSTE_IZVJESTAJA).map(vrsta).join('')}</section>
       <section class="kartica">
         <h2>2. Period i filter</h2>
-        <div class="cipovi">${Object.keys(PERIODI).map(p => `<button type="button" class="cip" data-period="${p}">${p}</button>`).join('')}</div>
-        <div class="mreza k2">
-          ${polje('od', 'Od datuma', { vrijednost: izbor.od, primjer: 'DD.MM.GGGG.' })}
-          ${polje('do', 'Do datuma', { vrijednost: izbor.do, primjer: 'DD.MM.GGGG.', pomoc: 'Ne može biti prije početnog datuma.' })}
+        <div class="polja">
+          <div data-uz="od"><div class="cipovi">${Object.keys(PERIODI).map(p => `<button type="button" class="cip" data-period="${p}">${p}</button>`).join('')}</div>
+            <div class="mreza k2">
+              ${polje('od', 'Od datuma', { vrijednost: izbor.od, primjer: 'DD.MM.GGGG.' })}
+              ${polje('do', 'Do datuma', { vrijednost: izbor.do, primjer: 'DD.MM.GGGG.', pomoc: 'Ne može biti prije početnog datuma.' })}
+            </div></div>
+          <div data-uz="mjesec">${polje('mjesec', 'Mjesec', { kontrola: padajuca('mjesec', Object.entries(MJESECI), izbor.mjesec) })}</div>
+          <div data-uz="partner">${polje('partner', 'Partner', { kontrola: padajuca('partner', PARTNERI.map(x => [x, x]), izbor.partner) })}</div>
+          <div data-uz="dron">${polje('dron', 'Dron', { kontrola: padajuca('dron', [['', 'Izaberite dron'], ...s.dronovi.map(d => [d.oznaka, d.oznaka])], izbor.dron) })}</div>
         </div>
-        ${polje('partner', 'Partner', { kontrola: padajuca('partner', PARTNERI.map(x => [x, x]), izbor.partner) })}
         <h2>3. Prikaz</h2>
         <div class="polje" role="radiogroup" aria-labelledby="format-naziv"><span class="naziv" id="format-naziv">Format <span class="zvjezdica" aria-hidden="true">*</span></span>
-          <div class="mreza formati">${opcija('format', 'Na ekranu', '', true)}${opcija('format', 'PDF')}${opcija('format', 'Excel')}</div></div>
+          <div class="mreza formati">${format('Na ekranu', true)}${format('PDF')}${format('Excel')}</div></div>
         <button class="dugme glavna">Prikaži izvještaj</button>
         <div id="nema-podataka"></div>
         <p class="sivo">Ako za izabrani period nema podataka, sistem to javlja i ne pravi prazan izvještaj.</p>
@@ -1051,19 +1152,26 @@ function ekranIzborIzvjestaja({ korisnik, ruta }) {
     </form></main>`;
 
   const forma = app.querySelector('form'), nemaPodataka = app.querySelector('#nema-podataka');
-  const oznaciPeriod = period => {
-    izbor = { ...izbor, period };
-    app.querySelectorAll('.cip').forEach(c => c.setAttribute('aria-pressed', c.dataset.period === period));
+  // Obrazac prikazuje samo polja koja izabrana vrsta traži
+  const osvjezi = () => {
+    app.querySelectorAll('[data-uz]').forEach(x => { x.hidden = !POLJA_IZBORA[izbor.vrsta].includes(x.dataset.uz); });
+    app.querySelectorAll('.cip').forEach(c => c.setAttribute('aria-pressed', c.dataset.period === izbor.period));
   };
-  oznaciPeriod(izbor.period);
+  osvjezi();
   brisiGreskuPriUnosu(forma);
   forma.addEventListener('input', e => {
     nemaPodataka.innerHTML = '';
-    if (e.target.id === 'od' || e.target.id === 'do') oznaciPeriod('Drugi period');
+    if (e.target.id === 'od' || e.target.id === 'do') izbor = { ...izbor, period: 'Drugi period' };
+    if (e.target.name === 'vrsta') {
+      izbor = { ...izbor, vrsta: e.target.value };
+      prikaziGreske(forma, {});
+    }
+    osvjezi();
   });
   app.querySelectorAll('.cip').forEach(c => c.addEventListener('click', () => {
     nemaPodataka.innerHTML = '';
-    oznaciPeriod(c.dataset.period);
+    izbor = { ...izbor, period: c.dataset.period };
+    osvjezi();
     const datumi = PERIODI[c.dataset.period];
     if (!datumi) return forma.od.focus();
     [forma.od.value, forma.do.value] = datumi;
@@ -1073,46 +1181,116 @@ function ekranIzborIzvjestaja({ korisnik, ruta }) {
     e.preventDefault();
     const dugme = forma.querySelector('.glavna');
     if (dugme.disabled) return;
-    const { od, do: kraj, partner } = unosSForme(forma);
-    if (prikaziGreske(forma, greskePerioda({ od, do: kraj }, true))) return;
-    izbor = { ...izbor, od, do: kraj, partner };
-    if (!izracunajIzvjestaj(partner, citajDatum(od), citajDatum(kraj)).ukupno) {
-      nemaPodataka.innerHTML = baner('upozorenje', 'Za izabrani period nema podataka.');
+    const { od, do: kraj, mjesec, partner, dron } = unosSForme(forma);
+    izbor = { ...izbor, od, do: kraj, mjesec, partner, dron };
+    if (prikaziGreske(forma, greskeIzbora(izbor))) return;
+    if (!narudzbeIzvjestaja(ucitaj(), zaRacunanje(izbor)).length) {
+      nemaPodataka.innerHTML = baner('upozorenje', NEMA_PODATAKA);
       return;
     }
-    jednim(dugme, () => idi('izvjestaji/prikaz?' + new URLSearchParams({ partner, od, do: kraj })));
+    const adresa = new URLSearchParams({ vrsta: izbor.vrsta });
+    POLJA_IZBORA[izbor.vrsta].forEach(x => adresa.set(x, izbor[x]));
+    jednim(dugme, () => idi('izvjestaji/prikaz?' + adresa));
   });
 }
 
-function ekranPrikazIzvjestaja({ korisnik, ruta, upit }) {
-  const { partner, od = '', do: kraj = '' } = Object.fromEntries(new URLSearchParams(upit));
-  if (!PARTNERI.includes(partner) || Object.keys(greskePerioda({ od, do: kraj }, true)).length) return preusmjeri('izvjestaji');
-  const i = izracunajIzvjestaj(partner, citajDatum(od), citajDatum(kraj));
-  const vrijeme = iso => iso ? termin(iso) : '—';
-  const pokazatelji = [
-    ['Ukupno', i.ukupno], ['Isporučeno', i.isporuceno],
-    ['U roku', i.uRoku + (i.procenat === null ? '' : ` <small>(${broj(i.procenat)} %)</small>`)],
-    ['Odbijeno', i.odbijeno], ['Otkazano', i.otkazano],
-  ];
-  const red = n => `<tr data-broj="${n.broj}">
-    <td><b>${n.broj}</b>${n.hitna ? '<span class="sivo">hitna</span>' : ''}</td><td>${vrijeme(n.primljena)}</td><td>${nazivAdrese(n)}</td><td>${posiljka(n)}</td>
-    <td>${statusSRazlogom(n)}</td><td>${vrijeme(n.predvidjeno)}</td>
-    <td>${vrijeme(n.isporuceno)}${!n.isporuceno ? '' : uRoku(n) ? '<span class="sivo">u roku</span>' : '<span class="razlog">kasni</span>'}</td></tr>`;
+function ekranPrikazIzvjestaja({ s, korisnik, ruta, upit }) {
+  const izAdrese = Object.fromEntries(new URLSearchParams(upit));
+  if (!Object.hasOwn(VRSTE_IZVJESTAJA, izAdrese.vrsta ?? '') || Object.keys(greskeIzbora(izAdrese)).length) return preusmjeri('izvjestaji');
+  const u = zaRacunanje(izAdrese);
+  const narudzbe = narudzbeIzvjestaja(s, u);
+  if (!narudzbe.length) return preusmjeri('izvjestaji', NEMA_PODATAKA, 'upozorenje');
 
-  app.innerHTML = `${zaglavlje(korisnik, ruta)}<main>${porukaNaVrhu()}
-    <p class="putanja"><a href="#/izvjestaji">Izvještaji i obračun</a><span>/</span><span>Dostave po partneru</span></p>
-    <h1>Dostave po partneru</h1>
-    <p class="podnaslov">${partner}, od ${datum(citajDatum(od))} do ${datum(citajDatum(kraj))}</p>
-    ${!i.ukupno ? `<div class="izvjestaj">${baner('upozorenje', 'Za izabrani period nema podataka.')}</div>` : `
-      <dl class="pokazatelji">${pokazatelji.map(([naziv, x]) => `<div class="kartica"><dt>${naziv}</dt><dd>${x}</dd></div>`).join('')}</dl>
-      <div class="kartica tabela"><table class="lista">
-        <colgroup><col style="width:12%"><col style="width:13%"><col style="width:19%"><col style="width:15%"><col style="width:17%"><col style="width:12%"><col></colgroup>
-        <thead><tr><th>Narudžba</th><th>Primljena</th><th>Adresa isporuke</th><th>Pošiljka</th><th>Status</th><th>Predviđeno</th><th>Isporučeno</th></tr></thead>
-        <tbody>${i.narudzbe.map(red).join('')}</tbody>
-      </table></div>
-      <p class="ispod">U roku je narudžba isporučena najkasnije u predviđeno vrijeme. Procenat se računa od isporučenih narudžbi.</p>
-      <p class="sivo izvor">Izvor: evidencija narudžbi. Izrađeno ${datum(SADA)} u ${sat(SADA)}, ${korisnik.ime}.</p>`}
+  const izvjestaj = { bhdca: izvjestajBhdca, obracun: izvjestajObracun }[u.vrsta] ?? izvjestajDostave;
+  const { naslov, podaci, sadrzaj } = izvjestaj({ s, u, narudzbe, korisnik });
+  app.innerHTML = `${zaglavlje(korisnik, ruta)}<main>
+    <p class="putanja"><a href="#/izvjestaji">Izvještaji i obračun</a><span>/</span><span>${VRSTE_IZVJESTAJA[u.vrsta][0]}</span></p>
+    <h1>${naslov}</h1>
+    ${kartice(podaci)}
+    ${sadrzaj}
+    <p class="sivo izvor">Izvor: informacioni sistem SkyDrop. Izradio: ${korisnik.ime}.</p>
   </main>`;
+}
+
+const periodIzvjestaja = u => `${datum(u.od)}–${datum(u.do)}`;
+const dvaReda = (gore, dolje) => gore ? `${gore}<span class="sivo">${dolje ?? ''}</span>` : '—';
+
+// Dostave po periodu, po dronu i po partneru
+function izvjestajDostave({ s, u, narudzbe }) {
+  const z = pokazateljiNarudzbi(narudzbe, s.incidenti);
+  const sviLetovi = narudzbeIzvjestaja(s, { ...u, vrsta: 'bhdca' }); // isporučene narudžbe svih partnera i dronova u periodu
+  const letjeli = new Set(sviLetovi.map(n => n.dron)).size;
+  const saZagradom = (vrijednost, zagrada) => `${vrijednost} <small>(${zagrada})</small>`;
+  const vrijeme = iso => iso ? termin(iso) : '—';
+
+  const pokazatelji = [
+    ['Ukupno', z.ukupno], ['Isporučeno', z.isporuceno],
+    ['U roku', z.isporuceno ? saZagradom(z.uRoku, procenat(z.uRoku, z.isporuceno)) : 0],
+    ...u.vrsta === 'dron'
+      ? [['Vrijeme u letu', `${z.minutaULetu} min`], ['Udio u letovima', saZagradom(procenat(narudzbe.length, sviLetovi.length), `${narudzbe.length} od ${sviLetovi.length}`)]]
+      : [['Odbijeno', z.odbijeno], ['Otkazano', z.otkazano]],
+    ['Incidenti', z.incidenti],
+    ...u.vrsta === 'period' ? [['Iskorištenost flote', saZagradom(procenat(letjeli, s.dronovi.length), `${letjeli} od ${s.dronovi.length}`)]] : [],
+  ];
+  const definicije = [
+    'U roku: narudžbe isporučene najkasnije u predviđeno vrijeme ÷ sve isporučene narudžbe.',
+    ...u.vrsta === 'dron' ? ['Udio u letovima: letovi izabranog drona ÷ svi letovi u periodu.'] : [],
+    ...u.vrsta === 'period' ? ['Iskorištenost flote: dronovi koji su letjeli u periodu ÷ svi dronovi.'] : [],
+  ];
+
+  const redGrupe = (naziv, x) => [naziv, x.ukupno, x.isporuceno, procenat(x.uRoku, x.isporuceno), x.incidenti];
+  const poPartnerima = u.vrsta !== 'period' ? '' : tabela(
+    [['Partner', 36], ['Narudžbi', 16, 'brojcano'], ['Uspješnih', 16, 'brojcano'], ['U roku %', 16, 'brojcano'], ['Incidenti', 16, 'brojcano']],
+    PARTNERI.map(p => [p, narudzbe.filter(n => n.partner === p)]).filter(([, n]) => n.length).map(([p, n]) => redGrupe(p, pokazateljiNarudzbi(n, s.incidenti))),
+    redGrupe('UKUPNO', z));
+  const poNarudzbama = tabela(
+    [['Narudžba', 8], ['Primljena', 10], ['Partner', 12], ['Adresa isporuke', 13], ['Pošiljka', 11], ['Dron / operater', 11], ['Status', 14], ['Predviđeno', 10], ['Isporučeno', 11]],
+    narudzbe.map(n => [
+      `<b>${n.broj}</b>${n.hitna ? '<span class="sivo">hitna</span>' : ''}`, vrijeme(n.primljena), n.partner, nazivAdrese(n), posiljka(n),
+      dvaReda(...dronOperater(s, n)), statusSRazlogom(n), vrijeme(n.predvidjeno),
+      vrijeme(n.isporuceno) + (!isporucena(n) ? '' : uRoku(n) ? '<span class="sivo">u roku</span>' : '<span class="razlog">kasni</span>'),
+    ]));
+
+  const obuhvat = { period: 'Svi partneri i svi dronovi', dron: u.dron, partner: u.partner }[u.vrsta];
+  return {
+    naslov: 'Izvještaj o izvršenim dostavama',
+    podaci: [['Vrsta', VRSTE_IZVJESTAJA[u.vrsta][0]], ['Period', periodIzvjestaja(u)], ['Generisano', `${datum(SADA)} ${sat(SADA)}`],
+      ['Partner', u.vrsta === 'partner' ? u.partner : 'svi'], ['Dron', u.vrsta === 'dron' ? u.dron : 'svi']],
+    sadrzaj: `<h2 class="podnaslov-izvjestaja">${VRSTE_IZVJESTAJA[u.vrsta][0]}</h2>
+      <p class="podnaslov">${obuhvat}, od ${datum(u.od)} do ${datum(u.do)}</p>
+      <dl class="pokazatelji" style="--broj:${pokazatelji.length}">${pokazatelji.map(([naziv, x]) => `<div class="kartica"><dt>${naziv}</dt><dd>${x}</dd></div>`).join('')}</dl>
+      ${poPartnerima}${poNarudzbama}
+      <div class="sivo definicije">${definicije.map(d => `<p>${d}</p>`).join('')}</div>`,
+  };
+}
+
+// Izvještaj ide izvan firme: bez imena i telefona kupca, a odredište je bez kućnog broja
+function izvjestajBhdca({ s, u, narudzbe, korisnik }) {
+  const letovi = narudzbe.map(n => ({ ...letNarudzbe(n), dron: dronOperater(s, n), odrediste: nazivAdrese(n).replace(/\s+\d+\w*(?=,|$)/, '') }));
+  const incidenti = s.incidenti.filter(i => letovi.some(l => l.oznaka === i.let));
+  return {
+    naslov: 'Izvještaj o letovima i incidentima',
+    podaci: [['Za', 'BHDCA'], ['Period', periodIzvjestaja(u)], ['Izvještaj br.', `B-${u.do.slice(0, 7)}`], ['Generisao', korisnik.ime]],
+    sadrzaj: `<div class="dokument">${tabela(
+      [['Let', 12], ['Dron / operater', 23], ['Vrijeme', 25], ['Ruta / odredište', 25], ['Ishod', 15]],
+      letovi.map(l => [`<b>${l.oznaka}</b>`, l.dron.join(' / '), `${datum(l.polijetanje)} ${sat(l.polijetanje)}–${sat(l.slijetanje)}`, `Baza – ${l.odrediste}`, l.ishod]))}
+      ${tabela(
+      [['Incident', 12], ['Let', 12], ['Vrsta i vrijeme', 26], ['Opis / posljedice', 35], ['Prijavljen BHDCA', 15]],
+      incidenti.map(i => [`<b>${i.oznaka}</b>`, i.let, `${i.vrsta}; ${datum(i.vrijeme)} ${sat(i.vrijeme)}`, dvaReda(i.opis, i.posljedica), i.prijavljen ? 'da' : 'ne']),
+      null, 'Nema incidenata u izabranom periodu.')}</div>`,
+  };
+}
+
+function izvjestajObracun({ u, narudzbe }) {
+  const ukupno = narudzbe.reduce((zbir, n) => zbir + n.cijena, 0);
+  return {
+    naslov: 'Mjesečni obračun dostava',
+    podaci: [['Partner', u.partner], ['Period', MJESECI[u.mjesec]], ['Obračun br.', `O-${u.mjesec}`], ['Datum izrade', datum(SADA)]],
+    sadrzaj: `<div class="dokument">${tabela(
+      [['Narudžba', 20], ['Datum dostave', 30], ['Cijena dostave (KM)', 25, 'brojcano'], ['Iznos stavke (KM)', 25, 'brojcano']],
+      narudzbe.map(n => [`<b>${n.broj}</b>`, datum(n.isporuceno), novac(n.cijena), novac(n.cijena)]),
+      ['UKUPNO', `Broj dostava: ${narudzbe.length}`, '', `${novac(ukupno)} KM`])}</div>`,
+  };
 }
 
 /* ---- Statični ekrani ---- */
@@ -1137,6 +1315,7 @@ const RUTE = {
   'moje-narudzbe':         { uloga: 'partner', ekran: ekranMojeNarudzbe },
   'nova-narudzba':         { uloga: 'partner', ekran: ekranNovaNarudzba },
   'narudzba':              { uloga: 'partner', ekran: ekranDetalji },
+  'potvrda':               { uloga: 'partner', ekran: ekranPotvrda },
   'zaposlenici':           { uloga: 'partner', ekran: ekranSlike, slike: [['partner-zaposlenici', 'Zaposlenici']] },
   'narudzbe':              { uloga: 'dispecer', ekran: ekranNarudzbe },
   'problematicne-dostave': { uloga: 'dispecer', ekran: ekranSlike, slike: [['dispecer-problematicne-dostave', 'Problematične dostave']] },
@@ -1163,8 +1342,8 @@ function idi(ruta) {
   else location.hash = '#/' + ruta;
 }
 
-function preusmjeri(ruta, tekst) {
-  if (tekst) poruka = ['greska', tekst];
+function preusmjeri(ruta, tekst, vrsta = 'greska') {
+  if (tekst) poruka = [vrsta, tekst];
   location.replace('#/' + ruta);
 }
 
