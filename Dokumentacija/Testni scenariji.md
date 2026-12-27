@@ -1,6 +1,6 @@
 # Testni scenariji prototipa SkyDrop
 
-Osam automatskih testova provjerava prototip `Prototip/index.html`. Testovi su u fajlu `Testovi/skydrop.spec.js`, a završno stanje svakog je snimljeno u `Testovi/screenshotovi/`.
+Trinaest automatskih testova provjerava prototip `Prototip/index.html`. Testovi su u fajlu `Testovi/skydrop.spec.js`, a završno stanje svakog je snimljeno u `Testovi/screenshotovi/`.
 
 | Test | Šta provjerava | Rezultat |
 |---|---|---|
@@ -12,10 +12,15 @@ Osam automatskih testova provjerava prototip `Prototip/index.html`. Testovi su u
 | TC-06 | Dodjela drona | Prošao |
 | TC-07 | Izvještaj po partneru | Prošao |
 | TC-08 | Pristup prema ulozi | Prošao |
+| TC-09 | Potvrda o izvršenoj dostavi | Prošao |
+| TC-10 | Mjesečni obračun po partneru | Prošao |
+| TC-11 | Dostave po periodu | Prošao |
+| TC-12 | Dostave po dronu | Prošao |
+| TC-13 | Letovi i incidenti za BHDCA | Prošao |
 
 ## Pokretanje
 
-Stvarni rezultati su iz pokretanja 26.12.2026. u 23:46: Windows 11, Microsoft Edge 159, Playwright 1.66.1. Testovi se ponavljaju ovako (potrebni su Node.js i Microsoft Edge):
+Stvarni rezultati su iz pokretanja 27.12.2026. u 14:22: Windows 11, Microsoft Edge 159, Playwright 1.66.1. Testovi se ponavljaju ovako (potrebni su Node.js i Microsoft Edge):
 
 ```
 cd Testovi
@@ -23,7 +28,9 @@ npm install
 npx playwright test
 ```
 
-Svih osam testova prošlo je i pri prvom pokretanju. Pregledom screenshotova i dodatnim probama nađene su tri greške koje ti testovi ne hvataju:
+TC-09 do TC-13 dodani su uz potvrdu o dostavi i pet vrsta izvještaja, a TC-01 do TC-08 pri tome nisu mijenjani. Svih trinaest testova prošlo je i pri prvom pokretanju.
+
+Kod prvih osam testova su pregledom screenshotova i dodatnim probama nađene tri greške koje ti testovi ne hvataju:
 
 - obavijest „Početni podaci su vraćeni.“ ostajala je na sljedećoj stranici i prekrivala polja;
 - oznaka „hitna“ uz N-4822 prelazila je u drugi red;
@@ -160,3 +167,84 @@ Screenshot: [TC-07.png](../Testovi/screenshotovi/TC-07.png)
 **Stvarni rezultat:** Meni ima dvije stavke: Narudžbe i Problematične dostave. Nakon upisa rute otvorila se stranica Narudžbe (`#/narudzbe`) s porukom „Nemate pristup toj stranici.“ **Prošao.**
 
 Screenshot: [TC-08.png](../Testovi/screenshotovi/TC-08.png)
+
+## TC-09 Potvrda o dostavi za N-4774
+
+**Početno stanje:** N-4774 je isporučena 21.12.2026. u 17:41, a N-4821 ima status „nova“. Obje pripadaju Apoteci Begić.
+
+**Koraci:**
+1. Prijaviti se kao `selma.begic`.
+2. U adresu preglednika upisati `#/potvrda/N-4821`.
+3. U Mojim narudžbama kod N-4774 kliknuti „Potvrda“.
+
+**Očekivani rezultat:** `#/potvrda/N-4821` vraća na Moje narudžbe uz poruku. Potvrda za N-4774 sadrži P-4774, Haris Alić, Grbavička 14, 21.12.2026. 17:41, dron i operatera.
+
+**Stvarni rezultat:** Za N-4821 se otvorila stranica Moje narudžbe s porukom „Nemate pristup toj stranici.“ Potvrda za N-4774 prikazuje: P-4774 / N-4774, Apoteka Begić / Haris Alić, Grbavička 14, Sarajevo, 21.12.2026. 17:41, SD-07 / Adnan Delić, „Kupac: da | Operater: da“ i napomenu „—“. **Prošao.**
+
+Screenshot: [TC-09.png](../Testovi/screenshotovi/TC-09.png)
+
+## TC-10 Mjesečni obračun za Apoteku Begić
+
+**Početno stanje:** Apoteka Begić u novembru 2026. ima 8 isporučenih narudžbi, a u oktobru nijednu. Cijena dostave je 7,50 KM.
+
+**Koraci:**
+1. Prijaviti se kao `emir.hadzic` i izabrati „Mjesečni obračun po partneru“.
+2. Izabrati oktobar 2026. i Apoteku Begić, pa kliknuti „Prikaži izvještaj“.
+3. Izabrati novembar 2026. i ponovo kliknuti „Prikaži izvještaj“.
+
+**Očekivani rezultat:** Za oktobar nema podataka. Za novembar je 8 dostava, 60,00 KM.
+
+**Stvarni rezultat:** Za oktobar je prikazano „Za izabrani period nema podataka.“ i izvještaj se nije otvorio. Obračun O-2026-11 za novembar ima 8 stavki po 7,50 KM: N-2104, N-2215, N-2326, N-2537, N-2860, N-2973, N-3353 i N-3625. Zadnji red je: UKUPNO, Broj dostava: 8, 60,00 KM. **Prošao.**
+
+Screenshot: [TC-10.png](../Testovi/screenshotovi/TC-10.png)
+
+## TC-11 Dostave po periodu, prošli mjesec
+
+**Početno stanje:** U novembru 2026. postoji 10 narudžbi Apoteke Begić i 4 narudžbe Restorana Kibla, te dva incidenta. Flota ima 12 dronova.
+
+**Koraci:**
+1. Prijaviti se kao `emir.hadzic` i izabrati „Dostave po periodu“.
+2. Ostaviti „Prošli mjesec“ i kliknuti „Prikaži izvještaj“.
+
+**Očekivani rezultat:** 14 ukupno, 11 isporučeno, 9 u roku (81,8 %), 2 odbijene, 1 otkazana, 2 incidenta, iskorištenost flote 25 % (3 od 12). Po partnerima: Begić 10 / 8 / 87,5 %, Kibla 4 / 3 / 66,7 %.
+
+**Stvarni rezultat:** Izvještaj prikazuje: ukupno 14, isporučeno 11, u roku 9 (81,8 %), odbijeno 2, otkazano 1, incidenti 2, iskorištenost flote 25 % (3 od 12). Tabela narudžbi ima 14 redova. Po partnerima:
+
+| Partner | Narudžbi | Uspješnih | U roku % | Incidenti |
+|---|---|---|---|---|
+| Apoteka Begić | 10 | 8 | 87,5 % | 1 |
+| Restoran Kibla | 4 | 3 | 66,7 % | 1 |
+| UKUPNO | 14 | 11 | 81,8 % | 2 |
+
+**Prošao.**
+
+Screenshot: [TC-11.png](../Testovi/screenshotovi/TC-11.png)
+
+## TC-12 Dostave po dronu SD-11, prošli mjesec
+
+**Početno stanje:** SD-11 je u novembru 2026. isporučio N-2326, N-2600 i N-2973. U istom periodu cijela flota ima 11 letova.
+
+**Koraci:**
+1. Prijaviti se kao `emir.hadzic` i izabrati „Dostave po dronu“.
+2. Ostaviti „Prošli mjesec“, izabrati SD-11 i kliknuti „Prikaži izvještaj“.
+
+**Očekivani rezultat:** 3 leta, 1 u roku (33,3 %), 2 incidenta, 136 min u letu, udio 27,3 % (3 od 11).
+
+**Stvarni rezultat:** Izvještaj prikazuje: ukupno 3, isporučeno 3, u roku 1 (33,3 %), vrijeme u letu 136 min, udio u letovima 27,3 % (3 od 11), incidenti 2. Tabela ima 3 reda: N-2326, N-2600 i N-2973, sve SD-11, Maja Kolar. **Prošao.**
+
+Screenshot: [TC-12.png](../Testovi/screenshotovi/TC-12.png)
+
+## TC-13 Letovi i incidenti za BHDCA, prošli mjesec
+
+**Početno stanje:** U novembru 2026. je 11 isporučenih narudžbi, dakle 11 letova, i dva incidenta: I-01 i I-02.
+
+**Koraci:**
+1. Prijaviti se kao `emir.hadzic` i izabrati „Letovi i incidenti za BHDCA“.
+2. Ostaviti „Prošli mjesec“ i kliknuti „Prikaži izvještaj“.
+3. Na stranici potražiti imena, telefone i adrese svih kupaca iz podataka.
+
+**Očekivani rezultat:** 11 letova i 2 incidenta (kvar i pritužba). Nigdje nema imena, telefona ni kućnog broja kupca.
+
+**Stvarni rezultat:** Izvještaj B-2026-11 ima 11 letova: L-2104, L-2150, L-2215, L-2326, L-2537, L-2600, L-2860, L-2973, L-3200, L-3353 i L-3625. Incidenti su I-01 (kvar, let L-2600, prijavljen: da) i I-02 (pritužba, let L-2973, prijavljen: ne). Od 21 provjerenog podatka o kupcima nijedan se ne pojavljuje na stranici, a odredišta su bez broja, npr. „Baza – Grbavička“. **Prošao.**
+
+Screenshot: [TC-13.png](../Testovi/screenshotovi/TC-13.png)

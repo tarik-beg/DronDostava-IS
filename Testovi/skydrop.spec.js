@@ -1,4 +1,4 @@
-// Testni scenariji TC-01 do TC-08 za Prototip/index.html
+// Testni scenariji TC-01 do TC-13 za Prototip/index.html
 const { test, expect } = require('@playwright/test');
 const path = require('path');
 const { pathToFileURL } = require('url');
@@ -195,4 +195,119 @@ test('TC-08 Pristup dispečera', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Narudžbe', exact: true })).toBeVisible();
   expect(page.url()).toBe(PROTOTIP + '#/narudzbe');
   zapis('adresa i poruka', page.url().split('/').pop() + ', ' + await page.getByRole('alert').innerText());
+});
+
+/* ---- Potvrda o dostavi i izvještaji ---- */
+
+const pokazateljIzvjestaja = (page, naziv) => page.locator('dt', { hasText: new RegExp(`^${naziv}$`) }).locator('+ dd');
+const celije = redoviTabele => redoviTabele.evaluateAll(l => l.map(r => [...r.cells].map(c => c.innerText.replace(/\s+/g, ' ').trim())));
+
+// Period ostaje „Prošli mjesec“ (novembar 2026), kako je zadano na ekranu
+async function prikaziIzvjestaj(page, vrsta, izbor = {}) {
+  await page.getByRole('radio', { name: vrsta }).check();
+  for (const [naziv, vrijednost] of Object.entries(izbor)) await page.getByRole('combobox', { name: naziv }).selectOption(vrijednost);
+  await page.getByRole('button', { name: 'Prikaži izvještaj' }).click();
+}
+
+async function provjeriPokazatelje(page, ocekivano) {
+  for (const [naziv, vrijednost] of Object.entries(ocekivano)) {
+    await expect(pokazateljIzvjestaja(page, naziv)).toHaveText(vrijednost);
+    zapis(naziv, await pokazateljIzvjestaja(page, naziv).innerText());
+  }
+}
+
+test('TC-09 Potvrda o dostavi za N-4774', async ({ page }) => {
+  await prijava(page, 'selma.begic');
+  await page.goto(PROTOTIP + '#/potvrda/N-4821'); // nije isporučena, pa nema potvrdu
+  await expect(page.getByText('Nemate pristup toj stranici.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Moje narudžbe' })).toBeVisible();
+  expect(page.url()).toBe(PROTOTIP + '#/moje-narudzbe');
+  zapis('potvrda za N-4821', page.url().split('/').pop() + ', ' + await page.getByRole('alert').innerText());
+
+  await red(page, 'N-4774').getByRole('link', { name: 'Potvrda' }).click();
+  await expect(page.getByRole('heading', { name: 'Potvrda o izvršenoj dostavi' })).toBeVisible();
+  expect(page.url()).toBe(PROTOTIP + '#/potvrda/N-4774');
+  const potvrda = await celije(redovi(page));
+  expect(potvrda).toEqual([
+    ['Broj potvrde / narudžbe', 'P-4774 / N-4774'],
+    ['Partner / primalac', 'Apoteka Begić / Haris Alić'],
+    ['Adresa isporuke', 'Grbavička 14, Sarajevo'],
+    ['Vrijeme dostave', '21.12.2026. 17:41'],
+    ['Dron / operater', 'SD-07 / Adnan Delić'],
+    ['Potvrde', 'Kupac: da | Operater: da'],
+    ['Napomena', '—'],
+  ]);
+  for (const [polje, vrijednost] of potvrda) zapis(polje, vrijednost);
+});
+
+test('TC-10 Mjesečni obračun za Apoteku Begić', async ({ page }) => {
+  await prijava(page, 'emir.hadzic');
+  await prikaziIzvjestaj(page, 'Mjesečni obračun po partneru', { 'Mjesec': 'oktobar 2026.', 'Partner': 'Apoteka Begić' });
+  await expect(page.getByText('Za izabrani period nema podataka.')).toBeVisible();
+  expect(page.url()).toBe(PROTOTIP + '#/izvjestaji');
+  zapis('oktobar', await page.getByRole('alert').innerText());
+
+  await prikaziIzvjestaj(page, 'Mjesečni obračun po partneru', { 'Mjesec': 'novembar 2026.' });
+  await expect(page.getByRole('heading', { name: 'Mjesečni obračun dostava' })).toBeVisible();
+  await provjeriPokazatelje(page, { 'Partner': 'Apoteka Begić', 'Period': 'novembar 2026.', 'Obračun br.': 'O-2026-11', 'Datum izrade': '22.12.2026.' });
+  await expect(redovi(page)).toHaveCount(8);
+  expect(await celije(page.locator('tfoot tr'))).toEqual([['UKUPNO', 'Broj dostava: 8', '', '60,00 KM']]);
+  zapis('stavke', (await celije(redovi(page))).map(r => r.join(' ')).join(', '));
+  zapis('zadnji red', (await celije(page.locator('tfoot tr')))[0].filter(Boolean).join(', '));
+});
+
+test('TC-11 Dostave po periodu, prošli mjesec', async ({ page }) => {
+  await prijava(page, 'emir.hadzic');
+  await prikaziIzvjestaj(page, 'Dostave po periodu');
+  await expect(page.getByRole('heading', { name: 'Izvještaj o izvršenim dostavama' })).toBeVisible();
+  await provjeriPokazatelje(page, {
+    'Period': '01.11.2026.–30.11.2026.', 'Partner': 'svi', 'Dron': 'svi',
+    'Ukupno': '14', 'Isporučeno': '11', 'U roku': '9 (81,8 %)', 'Odbijeno': '2', 'Otkazano': '1', 'Incidenti': '2', 'Iskorištenost flote': '25 % (3 od 12)',
+  });
+
+  const poPartnerima = page.getByRole('table').filter({ hasText: 'UKUPNO' });
+  const grupe = await celije(poPartnerima.locator('tbody tr, tfoot tr'));
+  expect(grupe.map(r => r.slice(0, 4))).toEqual([['Apoteka Begić', '10', '8', '87,5 %'], ['Restoran Kibla', '4', '3', '66,7 %'], ['UKUPNO', '14', '11', '81,8 %']]);
+  for (const r of grupe) zapis('po partnerima', r.join(' / '));
+  const poNarudzbama = page.getByRole('table').filter({ hasText: 'Dron / operater' });
+  await expect(redovi(poNarudzbama)).toHaveCount(14);
+  zapis('redova u tabeli narudžbi', await redovi(poNarudzbama).count());
+});
+
+test('TC-12 Dostave po dronu SD-11, prošli mjesec', async ({ page }) => {
+  await prijava(page, 'emir.hadzic');
+  await prikaziIzvjestaj(page, 'Dostave po dronu', { 'Dron': 'SD-11' });
+  await expect(page.getByRole('heading', { name: 'Izvještaj o izvršenim dostavama' })).toBeVisible();
+  await provjeriPokazatelje(page, {
+    'Dron': 'SD-11', 'Ukupno': '3', 'Isporučeno': '3', 'U roku': '1 (33,3 %)', 'Incidenti': '2', 'Vrijeme u letu': '136 min', 'Udio u letovima': '27,3 % (3 od 11)',
+  });
+  await expect(pokazateljIzvjestaja(page, 'Odbijeno')).toHaveCount(0);
+  await expect(pokazateljIzvjestaja(page, 'Otkazano')).toHaveCount(0);
+  await expect(redovi(page)).toHaveCount(3);
+  zapis('narudžbe', (await celije(redovi(page))).map(r => `${r[0]} (${r[5]})`).join(', '));
+});
+
+test('TC-13 Letovi i incidenti za BHDCA, prošli mjesec', async ({ page }) => {
+  await prijava(page, 'emir.hadzic');
+  await prikaziIzvjestaj(page, 'Letovi i incidenti za BHDCA');
+  await expect(page.getByRole('heading', { name: 'Izvještaj o letovima i incidentima' })).toBeVisible();
+  await provjeriPokazatelje(page, { 'Za': 'BHDCA', 'Period': '01.11.2026.–30.11.2026.', 'Izvještaj br.': 'B-2026-11', 'Generisao': 'Emir Hadžić' });
+
+  const letovi = await celije(redovi(page.getByRole('table').filter({ hasText: 'Ruta / odredište' })));
+  expect(letovi).toHaveLength(11);
+  expect(letovi[0]).toEqual(['L-2104', 'SD-07 / Adnan Delić', '02.11.2026. 09:19–09:43', 'Baza – Grbavička', 'uspješan']);
+  zapis('letovi', letovi.map(l => l[0]).join(', '));
+  const incidenti = await celije(redovi(page.getByRole('table').filter({ hasText: 'Prijavljen BHDCA' })));
+  expect(incidenti.map(i => [i[0], i[1], i[2].split(';')[0], i[4]])).toEqual([['I-01', 'L-2600', 'kvar', 'da'], ['I-02', 'L-2973', 'pritužba', 'ne']]);
+  for (const i of incidenti) zapis('incident', i.join(' | '));
+
+  // Imena, telefoni i adrese svih kupaca iz podataka ne smiju se pojaviti nigdje na stranici
+  const stranica = await page.locator('main').innerHTML();
+  const kupci = await page.evaluate(() => JSON.parse(localStorage.getItem('skydrop')).narudzbe.flatMap(n => [n.ime, n.prezime, n.telefon, n.adresa.replace(', Sarajevo', '')]).filter(Boolean));
+  const razliciti = [...new Set(kupci)];
+  expect(razliciti).toEqual(expect.arrayContaining(['Haris', 'Alić', '+387 61 555 014', 'Grbavička 14', 'Koševo 11']));
+  expect(razliciti.filter(x => stranica.includes(x))).toEqual([]);
+  for (const l of letovi) expect(l[3]).toMatch(/^Baza – \D+$/);
+  zapis('odredišta', [...new Set(letovi.map(l => l[3]))].join(', '));
+  zapis('podaci kupaca na stranici', `0 od ${razliciti.length} provjerenih`);
 });
